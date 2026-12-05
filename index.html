@@ -292,8 +292,13 @@ function playVid(vid){
 async function find(q){
   if(cache[q])return cache[q];
   const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(KEY);
-  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
-  let j;try{const r=await fetch(url,{signal:ctl.signal});j=await r.json()}catch(e){throw new Error(e.name==="AbortError"?"timeout":"network")}finally{clearTimeout(tm)}
+  let j;
+  for(let tent=0;tent<3;tent++){
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),tent?20000:15000);
+    try{const r=await fetch(url,{signal:ctl.signal});j=await r.json();break}
+    catch(e){if(tent===2)throw new Error(e.name==="AbortError"?"timeout":"network");await new Promise(r=>setTimeout(r,800))}
+    finally{clearTimeout(tm)}
+  }
   if(j.error){const det=(j.error.details||[]).find(x=>x.reason);const why=(det&&det.reason)||(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||j.error.status||"";throw new Error(why+"|"+(j.error.message||""))}
   const res=(j.items||[]).filter(i=>i.id&&i.id.videoId).map(i=>({id:i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle),th:i.snippet.thumbnails.medium.url}));
   const score=v=>{const t=norm(v.t);return /karaok|playback|instrumental|sem voz|sing along/.test(t)?0:1};
@@ -310,7 +315,7 @@ async function sing(title,artist,fromQueue){
   openPlayer();
   try{now.res=await find(q)}catch(e){
     const [r,raw]=(e.message+"|").split("|");
-    const msg={quotaExceeded:"O limite de buscas de hoje acabou. Músicas já tocadas antes continuam funcionando.",keyInvalid:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",API_KEY_INVALID:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",accessNotConfigured:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",SERVICE_DISABLED:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",API_KEY_SERVICE_BLOCKED:"A chave não tem permissão para o YouTube. Na chave, marque YouTube Data API v3 nas restrições de API.",API_KEY_HTTP_REFERRER_BLOCKED:"A chave está restrita a outros sites. Deixe Restrições do aplicativo em Nenhum.",timeout:"O YouTube demorou demais para responder. Tente de novo.",network:"Não consegui falar com o YouTube. Confira a internet."}[r];
+    const msg={quotaExceeded:"O limite de buscas de hoje acabou. Músicas já tocadas antes continuam funcionando.",keyInvalid:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",API_KEY_INVALID:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",accessNotConfigured:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",SERVICE_DISABLED:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",API_KEY_SERVICE_BLOCKED:"A chave não tem permissão para o YouTube. Na chave, marque YouTube Data API v3 nas restrições de API.",API_KEY_HTTP_REFERRER_BLOCKED:"A chave não aceita este endereço. Abra pelo site jgbvieira.github.io/werlangsmusic.",timeout:"O YouTube demorou demais para responder (tentei 3 vezes). Confira a internet e tente de novo.",network:"Não consegui falar com o YouTube. Confira a internet."}[r];
     $("na").textContent=msg||("Erro do YouTube: "+(raw||r||"desconhecido"));
     renderAlts();return}
   if(!now.res.length){$("na").textContent="Não achei vídeo karaokê para essa. Tente buscar com outro nome.";renderAlts();return}
@@ -492,7 +497,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="dedad3fb22";
+  const VER="9f8ee56d36";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
