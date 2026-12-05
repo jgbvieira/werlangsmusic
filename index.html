@@ -201,7 +201,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
 
 <main class="wrap">
   <section aria-live="polite">
-    <div class="bar"><h2 id="titulo">Todas</h2><span class="count" id="conta"></span><select class="cantor" id="cantor" aria-label="Filtrar por cantor"></select></div>
+    <div class="bar"><h2 id="titulo">Todas</h2><span class="count" id="conta"></span><select class="cantor" id="porcantor" aria-label="Filtrar por cantor"></select></div>
     <div class="list" id="lista"></div>
     <button class="btn more" id="mais" type="button" hidden>Mostrar mais</button>
   </section>
@@ -334,12 +334,15 @@ function isKara(v){
   if(/aula|tutorial|como cantar|cifra|reac|reagindo|react|shorts|making of|bastidor/.test(t))return false;
   return /karaok|videok|singalong|sing along|cantecomigo/.test(t)||(/playback|instrumental|semvoz|sem voz/.test(t)&&/letra|lyric/.test(t));
 }
+// YouTube API data is kept at most 30 days, then searched again
+const TTL=30*864e5;
+(function(){const n=Date.now();let ch=false;for(const k in cache){const v=cache[k];if(Array.isArray(v)){cache[k]={d:n,r:v};ch=true}else if(!v||!v.d||n-v.d>TTL){delete cache[k];ch=true}}if(ch)try{localStorage.setItem("kc-cache",JSON.stringify(cache))}catch(e){}})();
 function saveCache(){
   for(let i=0;i<6;i++){try{localStorage.setItem("kc-cache",JSON.stringify(cache));return}catch(e){
     const ks=Object.keys(cache);if(ks.length<10)return;ks.slice(0,Math.ceil(ks.length/4)).forEach(k=>delete cache[k])}}
 }
 async function find(q){
-  if(cache[q])return cache[q];
+  const c0=cache[q];if(c0&&Date.now()-c0.d<=TTL)return c0.r;
   const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(KEY);
   let j;
   for(let tent=0;tent<3;tent++){
@@ -352,7 +355,7 @@ async function find(q){
   const all=(j.items||[]).filter(i=>i.id&&i.id.videoId).map(i=>({id:i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle)}));
   // keep only what is used (karaoke versions, or a few if none) so thousands of songs fit on the device
   const kar=all.filter(isKara),res=(kar.length?kar:all).slice(0,8);
-  cache[q]=res;saveCache();return res;
+  cache[q]={d:Date.now(),r:res};saveCache();return res;
 }
 async function sing(title,artist,fromQueue){
   if(!KEY){idle();$("nt").textContent="Antes de cantar";$("na").textContent="";openPlayer();return}
@@ -420,8 +423,8 @@ function card(s){
 let who="";
 function fillCantor(v){const m=new Map();v.forEach(s=>m.set(s.artist,(m.get(s.artist)||0)+1));if(who&&!m.has(who))who="";
   const a=[...m].sort((x,y)=>x[0].localeCompare(y[0],"pt-BR"));
-  $("cantor").innerHTML=`<option value="">Todos os cantores (${a.length.toLocaleString("pt-BR")})</option>`+a.map(([n,q])=>`<option value="${esc(n)}"${n===who?" selected":""}>${esc(n)} (${q})</option>`).join("");$("cantor").hidden=false}
-function list(){$("cantor").hidden=true;
+  $("porcantor").innerHTML=`<option value="">Todos os cantores (${a.length.toLocaleString("pt-BR")})</option>`+a.map(([n,q])=>`<option value="${esc(n)}"${n===who?" selected":""}>${esc(n)} (${q})</option>`).join("");$("porcantor").hidden=false}
+function list(){$("porcantor").hidden=true;
   const t=norm(term.trim());
   let v=songs;
   if(pick!==null){v=[songs[pick]];$("titulo").textContent="Sorteada para você"}
@@ -476,7 +479,7 @@ $("cheia").addEventListener("click",()=>{const el=$("stage");(el.requestFullscre
 $("mais").addEventListener("click",()=>{shown+=PAGE;list()});
 $("limpar").addEventListener("click",()=>{fila=[];qi=-1;save("kc-fila2",fila);queue()});
 $("trocachave").addEventListener("click",()=>{KEY="";save("kc-key","");stopAll();idle();$("nt").textContent="Trocar a chave";$("na").textContent="";openPlayer()});
-$("cantor").addEventListener("change",e=>{who=e.target.value;reset();list();window.scrollTo({top:$("titulo").getBoundingClientRect().top+scrollY-120,behavior:"smooth"})});
+$("porcantor").addEventListener("change",e=>{who=e.target.value;reset();list();window.scrollTo({top:$("titulo").getBoundingClientRect().top+scrollY-120,behavior:"smooth"})});
 $("busca").addEventListener("input",e=>{term=e.target.value;reset();tabs();list()});
 $("busca").addEventListener("keydown",e=>{if(e.key==="Enter"&&term.trim()){const first=document.querySelector("[data-sing]");first?first.click():sing(term.trim(),"")}});
 $("sortear").addEventListener("click",()=>{
@@ -607,7 +610,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="2f87e0caae";
+  const VER="747da689df";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
