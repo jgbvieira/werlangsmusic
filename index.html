@@ -205,6 +205,10 @@ h2{font-size:24px;line-height:1.1;margin:0}
     <button class="link mtopen" type="button">🎤 Testar o microfone da nota</button>
     <button class="link" id="trocachave" type="button">Trocar a chave do YouTube</button>
   </p>
+  <p class="foot">
+    <span>Vídeos fornecidos pelo <b>YouTube</b>, tocados no player oficial. Ao usar, você concorda com os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos do YouTube</a>.</span>
+    <a href="privacy.html">Privacidade e termos</a>
+  </p>
 </main>
 
 <div class="mt" id="mictest" role="dialog" aria-modal="true" aria-label="Testar microfone" hidden><div>
@@ -591,7 +595,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="f7766d0651";
+  const VER="ef67d8ab33";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
