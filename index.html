@@ -324,6 +324,10 @@ function isKara(v){
   if(/aula|tutorial|como cantar|cifra|reac|reagindo|react|shorts|making of|bastidor/.test(t))return false;
   return /karaok|videok|singalong|sing along|cantecomigo/.test(t)||(/playback|instrumental|semvoz|sem voz/.test(t)&&/letra|lyric/.test(t));
 }
+function saveCache(){
+  for(let i=0;i<6;i++){try{localStorage.setItem("kc-cache",JSON.stringify(cache));return}catch(e){
+    const ks=Object.keys(cache);if(ks.length<10)return;ks.slice(0,Math.ceil(ks.length/4)).forEach(k=>delete cache[k])}}
+}
 async function find(q){
   if(cache[q])return cache[q];
   const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(KEY);
@@ -335,8 +339,10 @@ async function find(q){
     finally{clearTimeout(tm)}
   }
   if(j.error){const det=(j.error.details||[]).find(x=>x.reason);const why=(det&&det.reason)||(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||j.error.status||"";throw new Error(why+"|"+(j.error.message||""))}
-  const res=(j.items||[]).filter(i=>i.id&&i.id.videoId).map(i=>({id:i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle),th:i.snippet.thumbnails.medium.url}));
-  cache[q]=res;save("kc-cache",cache);return res;
+  const all=(j.items||[]).filter(i=>i.id&&i.id.videoId).map(i=>({id:i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle)}));
+  // keep only what is used (karaoke versions, or a few if none) so thousands of songs fit on the device
+  const kar=all.filter(isKara),res=(kar.length?kar:all).slice(0,8);
+  cache[q]=res;saveCache();return res;
 }
 async function sing(title,artist,fromQueue){
   if(!KEY){idle();$("nt").textContent="Antes de cantar";$("na").textContent="";openPlayer();return}
@@ -347,8 +353,9 @@ async function sing(title,artist,fromQueue){
   openPlayer();
   try{const all=await find(q);const k=all.filter(isKara);k.forEach(v=>v.k=true);now.res=k.length?k:all.map(v=>Object.assign({},v,{k:false}))}catch(e){
     const [r,raw]=(e.message+"|").split("|");
-    const msg={quotaExceeded:"O limite de buscas de hoje acabou. Músicas já tocadas antes continuam funcionando.",keyInvalid:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",API_KEY_INVALID:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",accessNotConfigured:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",SERVICE_DISABLED:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",API_KEY_SERVICE_BLOCKED:"A chave não tem permissão para o YouTube. Na chave, marque YouTube Data API v3 nas restrições de API.",API_KEY_HTTP_REFERRER_BLOCKED:"A chave não aceita este endereço. Abra pelo site jgbvieira.github.io/werlangsmusic.",timeout:"O YouTube demorou demais para responder (tentei 3 vezes). Confira a internet e tente de novo.",network:"Não consegui falar com o YouTube. Confira a internet."}[r];
+    const msg={quotaExceeded:"O limite grátis de buscas do YouTube acabou por hoje. Volta por volta das 5h da manhã. Músicas já cantadas antes continuam funcionando.",keyInvalid:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",API_KEY_INVALID:"A chave do YouTube está errada. Toque em Trocar a chave, lá embaixo, e cole de novo.",accessNotConfigured:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",SERVICE_DISABLED:"O YouTube ainda não foi ativado no Google Cloud. Ative a YouTube Data API v3 (ou, se acabou de ativar, espere 5 minutos).",API_KEY_SERVICE_BLOCKED:"A chave não tem permissão para o YouTube. Na chave, marque YouTube Data API v3 nas restrições de API.",API_KEY_HTTP_REFERRER_BLOCKED:"A chave não aceita este endereço. Abra pelo site jgbvieira.github.io/werlangsmusic.",timeout:"O YouTube demorou demais para responder (tentei 3 vezes). Confira a internet e tente de novo.",network:"Não consegui falar com o YouTube. Confira a internet."}[r];
     $("na").textContent=msg||("Erro do YouTube: "+(raw||r||"desconhecido"));
+    if(r==="quotaExceeded"||r==="dailyLimitExceeded"){const a=document.createElement("a");a.href="https://www.youtube.com/results?search_query="+encodeURIComponent(q);a.target="_blank";a.rel="noopener";a.textContent=" Abrir esta música no YouTube";a.style.cssText="color:var(--sun);font-weight:800";$("na").appendChild(a)}
     renderAlts();return}
   if(!now.res.length){$("na").textContent="Não achei vídeo karaokê para essa. Tente buscar com outro nome.";renderAlts();return}
   $("na").textContent=(artist?artist+" · ":"")+(now.res[0].k?"versão karaokê":"atenção: pode ter a voz original. Veja outras versões ao lado");
@@ -357,7 +364,7 @@ async function sing(title,artist,fromQueue){
 function renderAlts(){
   const r=now?now.res:[];
   $("altlbl").hidden=r.length<2;
-  $("alts").innerHTML=r.map((v,i)=>`<button class="alt" type="button" data-alt="${i}" aria-current="${i===now.i}"><img src="${esc(v.th)}" alt="" loading="lazy"><span>${esc(v.t)}<br><small>${esc(v.c)}</small></span></button>`).join("");
+  $("alts").innerHTML=r.map((v,i)=>`<button class="alt" type="button" data-alt="${i}" aria-current="${i===now.i}"><img src="${esc(v.th||"https://i.ytimg.com/vi/"+v.id+"/mqdefault.jpg")}" alt="" loading="lazy"><span>${esc(v.t)}<br><small>${esc(v.c)}</small></span></button>`).join("");
 }
 function badVideo(){if(now&&now.i<now.res.length-1){now.i++;playVid(now.res[now.i].id);renderAlts();toast("Esse vídeo não deixa tocar fora do YouTube. Passei para a próxima versão.")}}
 function ended(){
@@ -584,7 +591,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="1b8a0a360e";
+  const VER="f7766d0651";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
