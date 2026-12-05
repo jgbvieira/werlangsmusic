@@ -168,7 +168,10 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .mtst{font-size:20px;font-weight:800;min-height:30px}
 .qrbig{background:#fff;border-radius:16px;padding:12px;justify-self:center;line-height:0}.qrbig img{width:min(280px,62vw);height:auto;image-rendering:pixelated}
 .cellink{text-align:center;word-break:break-all;font-size:13px!important}
-.sqr{display:flex;align-items:center;gap:8px;margin-left:auto;text-align:right;font-size:12px;line-height:1.15;font-weight:700}.sqr img{width:52px;height:52px;background:#fff;padding:3px;border-radius:6px;image-rendering:pixelated}
+.sbt,.sreq{flex:1;min-width:0}.sreq{background:var(--sun);color:#0e0c2e;font-weight:800;padding:8px 14px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .5s ease-out 2}
+@keyframes pop{0%{transform:scale(.92);opacity:.4}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}
+.stage:fullscreen .sbt,.stage:fullscreen .sreq{font-size:26px}
+.sqr{display:flex;align-items:center;gap:8px;text-align:left;font-size:12px;line-height:1.15;font-weight:700}.sqr img{width:52px;height:52px;background:#fff;padding:3px;border-radius:6px;image-rendering:pixelated}
 .stage:fullscreen .sqr img{width:110px;height:110px;padding:6px}.stage:fullscreen .sqr small{font-size:20px}
 .fonebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;max-width:1440px;margin:12px auto 0;padding:12px 16px;border-radius:16px;background:#fff3c4;color:#1b1748}
 .fonebar label{display:flex;gap:8px;align-items:center;font-weight:800}.fonebar input{font:inherit;font-size:17px;padding:8px 12px;border-radius:10px;border:2px solid #3a2d8a;width:190px}
@@ -247,7 +250,7 @@ body.fone #sortear,body.fone .mtopen,body.fone #celbtn,body.fone #filabtn,body.f
     </div>
     <div class="pbody">
       <div class="scol">
-        <div class="stage" id="stage"><div class="sbar"><span class="sbt" id="sbt"></span><span class="sqr" id="sqr" hidden><small>Peça sua música<br>pelo celular</small><img id="sqrimg" alt="QR code para pedir música pelo celular"></span><img class="slogo" src="logo.png" alt="Werlang's Music"></div>
+        <div class="stage" id="stage"><div class="sbar"><span class="sqr" id="sqr" hidden><img id="sqrimg" alt="QR code para pedir música pelo celular"><small>Peça sua música<br>pelo celular</small></span><span class="sbt" id="sbt"></span><span class="sreq" id="sreq" hidden></span><img class="slogo" src="logo.png" alt="Werlang's Music"></div>
         <div class="screen" id="screen"><div id="yt"></div>
           <div class="result" id="result" hidden></div>
           <div class="idle" id="idle"></div></div></div>
@@ -335,7 +338,7 @@ function listen(){
     const t=String(p.t||"").trim().slice(0,120),a=String(p.a||"").trim().slice(0,80),w=String(p.w||"").trim().slice(0,30);
     if(!t)return;
     fila.push({title:t,artist:a,who:w,done:false});save("kc-fila2",fila);queue();
-    toast(`📱 ${w||"Alguém"} pediu: ${t}${a?" · "+a:""}`);
+    if($("player").hidden)toast(`📱 ${w||"Alguém"} pediu: ${t}${a?" · "+a:""} — entrou na fila`);else stageMsg(`📱 ${w||"Alguém"} pediu: ${t}${a?" · "+a:""}`);
   };
 }
 async function pedir(title,artist,btn){
@@ -456,7 +459,7 @@ function nextInQueue(auto){
   const i=fila.findIndex(f=>!f.done);
   if(i<0){qi=-1;queue();if(!auto)toast("A fila está vazia.");return}
   qi=i;const f=fila[i];
-  if(f.who)toast(`Agora é a vez de ${f.who}!`);
+  if(f.who){toast(`Agora é a vez de ${f.who}!`);stageMsg(`🎤 Agora é a vez de ${f.who}!`)}
   sing(f.title,f.artist,true);
 }
 
@@ -518,6 +521,7 @@ function queue(){
   $("qbadge").textContent=left;$("qbadge").hidden=!left;
 }
 function addQ(title,artist,btn){fila.push({title,artist,who:$("cantor").value.trim(),done:false});$("cantor").value="";save("kc-fila2",fila);queue();if(btn){const o=btn.textContent;btn.textContent="✓";setTimeout(()=>{btn.textContent=o},900)}}
+function stageMsg(msg){const r=$("sreq");if(!r)return;r.textContent=msg;r.hidden=false;$("sbt").hidden=true;r.style.animation="none";void r.offsetWidth;r.style.animation="";clearTimeout(stageMsg.t);stageMsg.t=setTimeout(()=>{r.hidden=true;$("sbt").hidden=false},9000)}
 function toast(msg){const el=$("aviso");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},4500)}
 function reset(){shown=PAGE;pick=null}
 
@@ -685,7 +689,7 @@ idle();tabs();list();queue();if(!FONE)loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="e1aafa6a14";
+  const VER="231696fc2d";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
