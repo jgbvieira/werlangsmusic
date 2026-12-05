@@ -148,6 +148,21 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .live{font:400 15px Bungee,sans-serif;color:var(--sun);min-width:72px}
 .hud i{display:block;width:70px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
 .hud b{display:block;height:100%;width:0;background:var(--sun);transition:width .08s}
+.mt{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,4,20,.78);padding:16px}
+.mt>div{background:#16143c;color:#fff;border:2px solid #2c2960;border-radius:22px;padding:22px 24px;width:min(560px,100%);display:grid;gap:14px}
+.mt h2{margin:0;font:400 24px Bungee,sans-serif;color:var(--sun)}
+.mt p{margin:0;color:#c9c6f2;font-size:15px}
+.mt label{display:grid;gap:6px;font-size:15px;color:#c9c6f2}
+.mt select{height:44px;border-radius:12px;border:2px solid #2c2960;background:#0e0c2e;color:#fff;font:inherit;padding:0 10px}
+.mt input[type=range]{accent-color:var(--sun)}
+.meter{position:relative;height:34px;border-radius:17px;background:rgba(255,255,255,.12);overflow:hidden}
+.meter b{position:absolute;left:0;top:0;bottom:0;width:0;background:#7a76b8;transition:width .06s}
+.meter b.on{background:#3ee07a}
+.meter i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff}
+.mtst{font-size:20px;font-weight:800;min-height:30px}
+.mtst.ok{color:#3ee07a}
+.mt .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mt .chk{display:flex;gap:8px;align-items:center;font-size:15px;color:#c9c6f2}
 .result{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(8,7,28,.88);color:#fff;padding:20px}
 .result .sc{font:400 clamp(64px,12vw,140px)/1 Bungee,sans-serif;color:var(--sun)}
 .result .msg{font-size:clamp(18px,2.4vw,26px);font-weight:800;margin:6px 0 4px}
@@ -185,10 +200,21 @@ h2{font-size:24px;line-height:1.1;margin:0}
   </section>
   <p class="foot">
     <span>Sem anúncios: entre na sua conta do YouTube Premium aqui no Chrome. <a href="https://www.youtube.com" target="_blank" rel="noopener">Abrir o YouTube para entrar</a></span>
+    <button class="link mtopen" type="button">🎤 Testar o microfone da nota</button>
     <button class="link" id="trocachave" type="button">Trocar a chave do YouTube</button>
   </p>
 </main>
 
+<div class="mt" id="mictest" role="dialog" aria-modal="true" aria-label="Testar microfone" hidden><div>
+  <h2>Testar microfone</h2>
+  <p>Cante ou fale. Quando a barra ficar <b style="color:#3ee07a">verde</b> e passar da linha branca, a nota está ouvindo sua voz.</p>
+  <div class="meter"><b id="mtbar"></b><i></i></div>
+  <div class="mtst" id="mtst">Ligando o microfone…</div>
+  <label>Microfone usado<select id="mtdev"></select></label>
+  <label>Sensibilidade <input id="mtsens" type="range" min="1" max="5" step="1"><span class="row" style="font-size:13px"><span>Pouca (ambiente barulhento)</span><span>Muita (microfone longe)</span></span></label>
+  <span class="chk"><input type="checkbox" id="mtaec"><label for="mtaec" style="display:inline">Filtrar o som da música (desligue se a barra quase não mexer)</label></span>
+  <div class="row"><span style="color:#c9c6f2;font-size:14px">Dica: deixe o computador ou tablet perto de quem canta.</span><button class="btn" id="mtok" type="button" style="background:var(--sun);color:#0e0c2e">Pronto</button></div>
+</div></div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Tocando agora" hidden>
   <div class="pbox">
     <div class="phead">
@@ -213,6 +239,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
           <button class="btn ghost" id="rs" type="button">Recomeçar</button>
           <label class="vol">Volume <input id="vol" type="range" min="0" max="100" value="100"></label>
           <button class="btn ghost" id="notabtn" type="button" aria-pressed="false">Nota: desligada</button>
+          <button class="btn ghost mtopen" type="button">🎤 Testar microfone</button>
         </div>
       </div>
       <div class="altwrap"><span class="lbl" id="altlbl" hidden>Não gostou desta versão? Escolha outra:</span><div class="alts" id="alts"></div></div>
@@ -432,18 +459,21 @@ $("sortear").addEventListener("click",()=>{
 });
 if(!["Todas","Favoritas",...CATS.map(c=>c[0])].includes(cat))cat="Todas";
 /* ---------- nota pelo microfone ---------- */
-const SC={on:load("kc-nota",false),ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,floor:0.02};
+const SENS=[0,3,2.3,1.8,1.45,1.2],NOTAS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+const SC={on:load("kc-nota",false),ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,hist:[],sens:load("kc-sens",3),dev:load("kc-mic",""),aec:load("kc-aec",true)};
 function resetScore(){SC.frames=0;SC.voiced=0;SC.tune=0;const l=document.getElementById("live");if(l)l.textContent="Nota --"}
 function setNotaBtn(){$("notabtn").textContent=SC.on?"Nota: ligada":"Nota: desligada";$("notabtn").setAttribute("aria-pressed",SC.on);$("hud").hidden=!(SC.on&&SC.playing)}
 async function micOn(){
+  const opts=d=>({audio:{deviceId:d?{exact:d}:undefined,echoCancellation:SC.aec,noiseSuppression:false,autoGainControl:false}});
   try{
-    SC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+    try{SC.stream=await navigator.mediaDevices.getUserMedia(opts(SC.dev))}catch(e){if(!SC.dev)throw e;SC.dev="";save("kc-mic","");SC.stream=await navigator.mediaDevices.getUserMedia(opts(""))}
     SC.ctx=new AudioContext();const src=SC.ctx.createMediaStreamSource(SC.stream);
-    SC.an=SC.ctx.createAnalyser();SC.an.fftSize=2048;src.connect(SC.an);SC.buf=new Float32Array(SC.an.fftSize);
+    SC.an=SC.ctx.createAnalyser();SC.an.fftSize=2048;src.connect(SC.an);SC.buf=new Float32Array(SC.an.fftSize);SC.hist=[];
     SC.timer=setInterval(tick,60);return true;
   }catch(e){SC.on=false;save("kc-nota",false);setNotaBtn();toast("Não consegui usar o microfone. Clique no cadeado ao lado do endereço e permita o microfone.");return false}
 }
-function micOff(){clearInterval(SC.timer);if(SC.stream)SC.stream.getTracks().forEach(t=>t.stop());if(SC.ctx)SC.ctx.close();SC.ctx=null;SC.stream=null}
+function micOff(){clearInterval(SC.timer);if(SC.stream)SC.stream.getTracks().forEach(t=>t.stop());if(SC.ctx)SC.ctx.close();SC.ctx=null;SC.an=null;SC.stream=null}
+async function micRestart(){const was=!!SC.ctx;micOff();if(was||!$("mictest").hidden||SC.on)await micOn()}
 function pitch(b,sr){
   const n=b.length,minO=Math.floor(sr/1000),maxO=Math.floor(sr/80);let r0=0;for(let i=0;i<n;i++)r0+=b[i]*b[i];
   if(!r0)return 0;let best=0,off=0;
@@ -451,21 +481,52 @@ function pitch(b,sr){
   return best>0.5?sr/off:0;
 }
 function tick(){
-  if(!SC.an||!SC.playing)return;
+  if(!SC.an)return;
   SC.an.getFloatTimeDomainData(SC.buf);let e=0;for(const v of SC.buf)e+=v*v;const rms=Math.sqrt(e/SC.buf.length);
-  SC.floor=rms<SC.floor?SC.floor*0.7+rms*0.3:SC.floor*1.002;
-  const thr=Math.max(0.012,SC.floor*3);SC.frames++;
-  $("hudbar").style.width=Math.min(100,rms/thr*50)+"%";
+  // base = the quieter moments of the last ~6 s (room + music); voice is what rises above it
+  SC.hist.push(rms);if(SC.hist.length>100)SC.hist.shift();
+  const srt=[...SC.hist].sort((a,b)=>a-b),fl=srt[Math.floor(srt.length*0.15)]||0;
+  const thr=Math.max(0.004,fl*SENS[SC.sens]),loud=rms>thr,f=loud?pitch(SC.buf,SC.ctx.sampleRate):0;
+  if(!$("mictest").hidden){
+    const b=$("mtbar");b.style.width=Math.min(100,rms/thr*50)+"%";b.className=loud&&f?"on":"";
+    const st=$("mtst");
+    if(SC.hist.length<15){st.textContent="Escutando o ambiente…";st.className="mtst"}
+    else if(loud&&f){const m=Math.round(69+12*Math.log2(f/440));st.textContent="✓ Ouvindo sua voz · nota "+NOTAS[((m%12)+12)%12];st.className="mtst ok"}
+    else if(loud){st.textContent="Ouvi barulho, mas não parece voz cantada";st.className="mtst"}
+    else{st.textContent="Silêncio · cante perto do microfone";st.className="mtst"}
+  }
+  if(!SC.playing||!SC.on)return;
+  SC.frames++;
+  $("hudbar").style.width=Math.min(100,rms/thr*50)+"%";$("hudbar").style.background=loud&&f?"#3ee07a":"";
   if(SC.frames%15===0){const p=finalScore();$("live").textContent="Nota "+(p===null?"--":p)}
-  if(rms>thr){const f=pitch(SC.buf,SC.ctx.sampleRate);if(f){SC.voiced++;const n=12*Math.log2(f/440),c=Math.abs(n-Math.round(n));SC.tune+=1-Math.min(1,c*2)}}
+  if(f){SC.voiced++;const n=12*Math.log2(f/440),c=Math.abs(n-Math.round(n));SC.tune+=1-Math.min(1,c*2)}
 }
 function finalScore(){
   if(SC.frames<50)return null;
-  const pres=Math.min(1,(SC.voiced/SC.frames)/0.5),tune=SC.voiced?SC.tune/SC.voiced:0;
+  const pres=Math.min(1,(SC.voiced/SC.frames)/0.4),tune=SC.voiced?SC.tune/SC.voiced:0;
   if(SC.voiced<20)return Math.round(10+20*pres);
   return Math.max(0,Math.min(100,Math.round(30+70*(0.55*pres+0.45*tune))));
 }
-$("notabtn").addEventListener("click",async()=>{SC.on=!SC.on;save("kc-nota",SC.on);setNotaBtn();if(SC.on){if(!SC.ctx&&await micOn())toast("Nota ligada. Cante perto do microfone do Mac. A nota aparece quando a música acabar.")}else micOff()});
+async function fillDevs(){
+  try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput");
+    const cur=SC.stream&&SC.stream.getAudioTracks()[0]?.getSettings().deviceId;
+    $("mtdev").innerHTML=ds.map((d,i)=>`<option value="${d.deviceId}">${(d.label||"Microfone "+(i+1)).replace(/[<>&]/g,"")}</option>`).join("");
+    $("mtdev").value=SC.dev||cur||"default";$("mtdev").parentElement.hidden=!ds.length;}catch(e){}
+}
+async function openMicTest(){
+  $("mtsens").value=SC.sens;$("mtaec").checked=SC.aec;$("mtst").textContent="Ligando o microfone…";$("mtst").className="mtst";$("mtbar").style.width="0";
+  $("mictest").hidden=false;
+  if(!SC.ctx&&!(await micOn())){$("mtst").textContent="Sem permissão para o microfone. Clique no cadeado ao lado do endereço e permita.";return}
+  fillDevs();
+}
+function closeMicTest(){$("mictest").hidden=true;if(!SC.on)micOff()}
+document.querySelectorAll(".mtopen").forEach(b=>b.addEventListener("click",openMicTest));
+$("mtok").addEventListener("click",closeMicTest);
+$("mictest").addEventListener("click",e=>{if(e.target.id==="mictest")closeMicTest()});
+$("mtsens").addEventListener("input",e=>{SC.sens=+e.target.value;save("kc-sens",SC.sens)});
+$("mtdev").addEventListener("change",async e=>{SC.dev=e.target.value;save("kc-mic",SC.dev);await micRestart()});
+$("mtaec").addEventListener("change",async e=>{SC.aec=e.target.checked;save("kc-aec",SC.aec);await micRestart()});
+$("notabtn").addEventListener("click",async()=>{SC.on=!SC.on;save("kc-nota",SC.on);setNotaBtn();if(SC.on){if(!SC.ctx&&await micOn())toast("Nota ligada. Use 'Testar microfone' pra conferir se ele está ouvindo você.")}else micOff()});
 $("pp").addEventListener("click",()=>{if(!player)return;try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}});
 $("shield").addEventListener("click",()=>$("pp").click());
 $("rs").addEventListener("click",()=>{if(!player)return;resetScore();$("result").hidden=true;try{player.seekTo(0,true);player.playVideo()}catch(e){}});
@@ -489,7 +550,7 @@ $("parar").addEventListener("click",stopAll);
 $("filabtn").addEventListener("click",()=>drawer(true));
 $("fechafila").addEventListener("click",()=>drawer(false));
 $("scrim").addEventListener("click",()=>drawer(false));
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("drawer").hidden)drawer(false);else if(!$("player").hidden&&!document.fullscreenElement)closePlayer()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("mictest").hidden)closeMicTest();else if(!$("drawer").hidden)drawer(false);else if(!$("player").hidden&&!document.fullscreenElement)closePlayer()});
 if(location.protocol==="file:"){toast("Abra pelo atalho Abrir Karaokê para o vídeo funcionar.")}
 idle();tabs();list();queue();loadAPI();
 }
@@ -497,7 +558,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="a604ad0d45";
+  const VER="5056382469";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
