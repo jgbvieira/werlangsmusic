@@ -157,7 +157,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .mt select{height:44px;border-radius:12px;border:2px solid #2c2960;background:#0e0c2e;color:#fff;font:inherit;padding:0 10px}
 .mt input[type=range]{accent-color:var(--sun)}
 .meter{position:relative;height:34px;border-radius:17px;background:rgba(255,255,255,.12);overflow:hidden}
-.meter b{position:absolute;left:0;top:0;bottom:0;width:0;background:#7a76b8;transition:width .06s}
+.meter b{position:absolute;left:0;top:0;bottom:0;width:0;background:#7a76b8;transition:width .12s linear,background .3s}
 .meter b.on{background:#3ee07a}
 .meter i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff}
 .mtst{font-size:20px;font-weight:800;min-height:30px}
@@ -501,12 +501,15 @@ function tick(){
   const srt=[...SC.hist].sort((a,b)=>a-b),fl=srt[Math.floor(srt.length*0.15)]||0;
   const thr=Math.max(0.004,fl*SENS[SC.sens]),loud=rms>thr,f=loud?voicePitch():0;
   SC.dbg={rms,fl,thr,loud,f,clar:SC.clar};
+  // smoothed display like a VU meter: rises fast, falls slowly; the white line moves slowly too
+  SC.lv=rms>(SC.lv||0)?(SC.lv||0)*0.45+rms*0.55:SC.lv*0.9+rms*0.1;SC.th=SC.th?SC.th*0.96+thr*0.04:thr;
+  const lvl=Math.min(100,SC.lv/SC.th*50);
   // only a steady pitch held for ~0.2 s counts as singing (ignores loose noise and jumps from the music)
   let sing=false,n=0;
   if(f){n=12*Math.log2(f/440);SC.run=(SC.run&&Math.abs(n-SC.lastN)<1.5)?SC.run+1:1;SC.lastN=n;sing=SC.run>=3}else SC.run=0;
-  const now=performance.now();if(sing)SC.okUntil=now+450;const showOk=now<(SC.okUntil||0);
+  const now=performance.now();if(sing)SC.okUntil=now+800;const showOk=now<(SC.okUntil||0);
   if(!$("mictest").hidden){
-    const b=$("mtbar");b.style.width=Math.min(100,rms/thr*50)+"%";b.className=showOk?"on":"";
+    const b=$("mtbar");b.style.width=lvl+"%";b.className=showOk?"on":"";
     const st=$("mtst"),peak=srt[srt.length-1]||0;
     if(SC.hist.length<15){st.textContent="Escutando o ambiente…";st.className="mtst"}
     else if(SC.hist.length>=50&&peak<0.0025){st.textContent="Quase não chega som. Aumente o volume do microfone no computador.";st.className="mtst"}
@@ -516,7 +519,7 @@ function tick(){
   }
   if(!SC.playing||!SC.on)return;
   SC.frames++;
-  $("hudbar").style.width=Math.min(100,rms/thr*50)+"%";$("hudbar").style.background=showOk?"#3ee07a":"";
+  $("hudbar").style.width=lvl+"%";$("hudbar").style.background=showOk?"#3ee07a":"";
   if(sing){SC.voiced++;const c=Math.abs(n-Math.round(n));SC.tune+=1-Math.min(1,c*2)}
   if(SC.frames%15===0){const p=finalScore();if(p!==null){SC.disp=SC.disp===null?p:SC.disp*0.75+p*0.25;$("live").textContent="Nota "+Math.round(SC.disp)}}
 }
@@ -577,7 +580,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="f6a3abe355";
+  const VER="3cc7e6ff0b";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
