@@ -8,6 +8,10 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#0e0c2e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Werlang's Music">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -484,6 +488,25 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("drawer
 if(location.protocol==="file:"){toast("Abra pelo atalho Abrir Karaokê para o vídeo funcionar.")}
 idle();tabs();list();queue();loadAPI();
 }
+</script>
+<div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
+<script>
+(function(){
+  const VER="65ebf4bbdb";
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const busy=()=>!document.getElementById("player").hidden;
+  async function check(){
+    try{
+      const v=(await (await fetch("version.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();
+      if(!v||v===VER)return;
+      if(!busy())location.reload();else document.getElementById("upd").hidden=false;
+    }catch(e){}
+  }
+  document.getElementById("updbtn").onclick=()=>location.reload();
+  setInterval(check,3*60*1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+  setTimeout(check,4000);
+})();
 </script>
 </body>
 </html>
