@@ -186,6 +186,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
         <input id="busca" type="search" placeholder="Buscar música ou cantor" autocomplete="off" aria-label="Buscar música">
       </div>
       <button class="btn sun" id="sortear" type="button">Sortear uma</button>
+      <button class="btn lite mtopen" type="button" aria-label="Testar microfone">🎤 Microfone</button>
       <button class="btn lite" id="filabtn" type="button" aria-label="Abrir a fila">Fila <span class="badge" id="qbadge" hidden></span></button>
     </div>
   </div>
@@ -469,6 +470,7 @@ async function micOn(){
     try{SC.stream=await navigator.mediaDevices.getUserMedia(opts(SC.dev))}catch(e){if(!SC.dev)throw e;SC.dev="";save("kc-mic","");SC.stream=await navigator.mediaDevices.getUserMedia(opts(""))}
     SC.ctx=new AudioContext();const src=SC.ctx.createMediaStreamSource(SC.stream);
     SC.an=SC.ctx.createAnalyser();SC.an.fftSize=2048;src.connect(SC.an);SC.buf=new Float32Array(SC.an.fftSize);SC.hist=[];
+    if(!SC.det){try{const P=(await import("https://cdn.jsdelivr.net/npm/pitchy@4.1.0/+esm")).PitchDetector;SC.det=P.forFloat32Array(SC.an.fftSize)}catch(e){SC.det=null}}
     SC.timer=setInterval(tick,60);return true;
   }catch(e){SC.on=false;save("kc-nota",false);setNotaBtn();toast("Não consegui usar o microfone. Clique no cadeado ao lado do endereço e permita o microfone.");return false}
 }
@@ -480,13 +482,19 @@ function pitch(b,sr){
   for(let o=minO;o<=maxO;o++){let x=0;for(let i=0;i<n-o;i++)x+=b[i]*b[i+o];x/=r0;if(x>best){best=x;off=o}}
   return best>0.5?sr/off:0;
 }
+// pitchy (McLeod method): returns pitch + clarity; only clear, voice-range pitches count as singing
+function voicePitch(){
+  const sr=SC.ctx.sampleRate;
+  if(SC.det){const [f,cl]=SC.det.findPitch(SC.buf,sr);SC.clar=cl;return cl>=0.88&&f>70&&f<1100?f:0}
+  return pitch(SC.buf,sr);
+}
 function tick(){
   if(!SC.an)return;
   SC.an.getFloatTimeDomainData(SC.buf);let e=0;for(const v of SC.buf)e+=v*v;const rms=Math.sqrt(e/SC.buf.length);
   // base = the quieter moments of the last ~6 s (room + music); voice is what rises above it
   SC.hist.push(rms);if(SC.hist.length>100)SC.hist.shift();
   const srt=[...SC.hist].sort((a,b)=>a-b),fl=srt[Math.floor(srt.length*0.15)]||0;
-  const thr=Math.max(0.004,fl*SENS[SC.sens]),loud=rms>thr,f=loud?pitch(SC.buf,SC.ctx.sampleRate):0;
+  const thr=Math.max(0.004,fl*SENS[SC.sens]),loud=rms>thr,f=loud?voicePitch():0;
   if(!$("mictest").hidden){
     const b=$("mtbar");b.style.width=Math.min(100,rms/thr*50)+"%";b.className=loud&&f?"on":"";
     const st=$("mtst");
@@ -558,7 +566,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="5056382469";
+  const VER="49d3728f27";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
