@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Karaokê de Casa</title>
+<title>Werlang's Music</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0e0c2e">
+<meta name="apple-mobile-web-app-title" content="Werlang's Music">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +18,7 @@
    COLOUR fundo vinho de cortina, magenta, amarelo de holofote; cada estilo com sua cor
    TYPE Bungee (letreiro de casa de show) + Figtree
    LAYOUT laptop: palco + lista à esquerda, fila fixa à direita; celular: palco, fila, lista */
-:root{color-scheme:light dark;--bg:light-dark(#fff4f8,#22061a);--panel:light-dark(#ffffff,#33102a);--ink:light-dark(#2a0a20,#fff1f7);--soft:light-dark(#7a4f68,#d9b4c8);--line:light-dark(#f0d3e1,#4d1d3f);--mag:#d1176a;--sun:#ffd23f;--head:light-dark(#5a0b3a,#14030f)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5ff,#0b0a24);--panel:light-dark(#ffffff,#1a1842);--ink:light-dark(#0e0c2e,#f2f1ff);--soft:light-dark(#5d5885,#b7b3e0);--line:light-dark(#e3e0f5,#2c2960);--mag:#f0139a;--sun:#22e6f2;--head:light-dark(#0e0c2e,#07061a)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -22,20 +26,24 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-
 a{color:inherit}
 button,input{font:inherit}
 .top{background:var(--head);color:#fff;padding:18px max(3vw,16px) 0;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.35),rgba(255,210,63,0) 70%);pointer-events:none}
+.top::after{content:"";position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(34,230,242,.35),rgba(34,230,242,0) 70%);pointer-events:none}
 .row1{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;position:relative;z-index:1;max-width:1440px;margin:0 auto}
 h1{font:400 clamp(28px,4vw,42px)/1.05 Bungee,Figtree,sans-serif;margin:0}
-h1 span{color:var(--sun)}
-.sub{margin:4px 0 0;color:#f6c9de;font-size:15px}
+.brand{margin:0;line-height:0}
+.brand img{height:clamp(130px,17vw,210px);width:auto;display:block;filter:drop-shadow(0 6px 18px rgba(240,19,154,.35))}
+.row1>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.idlogo{height:clamp(90px,16vh,150px);width:auto;margin:0 auto 10px;display:block}
+.rlogo{height:70px;width:auto;display:block;margin:0 auto 8px}
+.sub{margin:4px 0 0;color:#c9c6f2;font-size:15px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 420px;justify-content:flex-end}
 .search{flex:1 1 260px;max-width:460px;position:relative}
-.search input{width:100%;height:48px;border-radius:24px;border:2px solid transparent;padding:0 18px 0 44px;font-size:16px;background:#fff;color:#2a0a20}
+.search input{width:100%;height:48px;border-radius:24px;border:2px solid transparent;padding:0 18px 0 44px;font-size:16px;background:#fff;color:#0e0c2e}
 .search input:focus{outline:none;border-color:var(--sun)}
-.search svg{position:absolute;left:16px;top:14px;width:20px;height:20px;stroke:#7a4f68}
+.search svg{position:absolute;left:16px;top:14px;width:20px;height:20px;stroke:#5d5885}
 .btn{height:48px;padding:0 18px;border-radius:24px;border:0;cursor:pointer;font-weight:800;white-space:nowrap}
 .btn:focus-visible,.tab:focus-visible,.icon:focus-visible,.play:focus-visible,.alt:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.btn.sun{background:var(--sun);color:#2a0a20}
-.btn.sun:hover{background:#ffe27a}
+.btn.sun{background:var(--sun);color:#0e0c2e}
+.btn.sun:hover{background:#7ff0f7}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);height:44px}
 .btn.ghost:hover{border-color:var(--mag)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 0;position:relative;z-index:1;max-width:1440px;margin:0 auto}
@@ -44,18 +52,18 @@ h1 span{color:var(--sun)}
 .tab:hover{opacity:.95;transform:translateY(2px)}
 .tab[aria-pressed=true]{opacity:1;transform:none;box-shadow:0 -3px 0 var(--sun) inset}
 .wrap{max-width:1440px;margin:0 auto;padding:22px max(3vw,16px) 110px}
-.screen{position:relative;aspect-ratio:16/9;background:#0d0209;border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px #14030f,0 18px 40px rgba(60,0,30,.25)}
+.screen{position:relative;aspect-ratio:16/9;background:#050414;border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px #07061a,0 18px 40px rgba(10,8,40,.25)}
 .screen iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
-.idle{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#fff;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(255,210,63,.28),rgba(255,210,63,0) 60%),#1a0414;overflow:auto}
+.idle{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#fff;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(34,230,242,.28),rgba(34,230,242,0) 60%),#100e33;overflow:auto}
 .idle h3{font:400 clamp(20px,2.6vw,30px)/1.1 Bungee,sans-serif;margin:0 0 8px}
-.idle p{margin:0 auto 10px;max-width:520px;color:#f6c9de}
+.idle p{margin:0 auto 10px;max-width:520px;color:#c9c6f2}
 .setup{text-align:left;max-width:560px;margin:0 auto}
-.setup ol{margin:8px 0 14px;padding-left:22px;color:#f6c9de}
+.setup ol{margin:8px 0 14px;padding-left:22px;color:#c9c6f2}
 .setup li{margin-bottom:4px}
 .setup a{color:var(--sun)}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap}
 .keyrow input{flex:1 1 240px;height:44px;border-radius:10px;border:0;padding:0 12px;font-size:16px}
-.err{color:#ffb3c8;font-weight:600;margin-top:8px}
+.err{color:#ff9ad2;font-weight:600;margin-top:8px}
 .now{display:flex;flex-direction:column;gap:10px}
 .now .lbl{font-size:14px;color:var(--soft)}
 .now .nt{font-weight:800;font-size:22px;line-height:1.15}
@@ -77,12 +85,12 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .a{color:var(--soft);font-size:15px}
 .acts{grid-column:2;grid-row:1/span 3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .play{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;background:var(--mag);color:#fff;border:0;cursor:pointer;text-decoration:none;font-weight:800;white-space:nowrap}
-.play:hover{background:#b0105a}
+.play:hover{background:#c80c80}
 .play svg{width:14px;height:14px;fill:#fff}
 .mini{display:flex;gap:4px}
 .icon{width:44px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer;font-weight:800;font-size:17px;line-height:1}
 .icon:hover{color:var(--ink);border-color:var(--soft)}
-.icon.on{color:#e0a800;border-color:#e0a800}
+.icon.on{color:#0fb8c4;border-color:#0fb8c4}
 .empty{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
 .empty p{margin:0 0 12px}
 .more{display:block;margin:18px auto 0;background:var(--panel);color:var(--ink);border:2px solid var(--mag)}
@@ -104,22 +112,22 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
 .link{background:none;border:0;color:var(--mag);font-weight:800;cursor:pointer;padding:6px 0;min-height:44px}
 .foot{grid-column:1/-1;color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-.player{position:fixed;inset:0;z-index:10;background:rgba(14,1,10,.96);overflow:auto;padding:clamp(10px,2vw,24px)}
+.player{position:fixed;inset:0;z-index:10;background:rgba(7,6,24,.96);overflow:auto;padding:clamp(10px,2vw,24px)}
 .pbox{max-width:1400px;margin:0 auto;display:grid;gap:14px;color:#fff}
 .phead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
 .pbody{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
 .player .screen{width:min(100%,calc((100vh - 190px)*16/9));margin:0 auto}
-.player .now .lbl,.player .na,.player .lbl{color:#f6c9de}
+.player .now .lbl,.player .na,.player .lbl{color:#c9c6f2}
 .player .btn.ghost{color:#fff;border-color:rgba(255,255,255,.3)}
-.player .alt{background:#33102a;border-color:#4d1d3f;color:#fff}
+.player .alt{background:#1a1842;border-color:#2c2960;color:#fff}
 .altwrap{display:grid;gap:8px;max-height:calc(100vh - 190px);overflow:auto}
 .btn.lite{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35)}
 .btn.lite:hover{border-color:var(--sun)}
-.badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:11px;background:var(--sun);color:#2a0a20;font-size:13px;line-height:22px}
-.minibar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px);background:#2a0a20;color:#fff;border-radius:32px;padding:8px 8px 8px 20px;box-shadow:0 8px 28px rgba(40,0,25,.4)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:11px;background:var(--sun);color:#0e0c2e;font-size:13px;line-height:22px}
+.minibar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px);background:#0e0c2e;color:#fff;border-radius:32px;padding:8px 8px 8px 20px;box-shadow:0 8px 28px rgba(10,8,40,.4)}
 .mtx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.scrim{position:fixed;inset:0;background:rgba(20,0,14,.45);z-index:7}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:8;background:var(--panel);overflow:auto;padding:18px;box-shadow:-12px 0 32px rgba(40,0,25,.25)}
+.scrim{position:fixed;inset:0;background:rgba(8,7,28,.45);z-index:7}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:8;background:var(--panel);overflow:auto;padding:18px;box-shadow:-12px 0 32px rgba(10,8,40,.25)}
 .drawer h2{font-size:21px;display:flex;gap:10px;align-items:center}
 .drawer h2 small{font-size:14px;color:var(--soft);font-weight:600;flex:1}
 .drawer label{font-size:14px;color:var(--soft);display:block;margin-top:10px}
@@ -127,19 +135,19 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .scol{display:grid;gap:10px}
 .shield{position:absolute;inset:0;cursor:pointer}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.vol{display:flex;gap:8px;align-items:center;color:#f6c9de;font-size:15px;padding:0 8px}
+.vol{display:flex;gap:8px;align-items:center;color:#c9c6f2;font-size:15px;padding:0 8px}
 .vol input{width:120px;accent-color:var(--sun)}
-#notabtn[aria-pressed=true]{background:var(--sun);color:#2a0a20;border-color:var(--sun)}
-.hud{position:absolute;left:12px;bottom:12px;font-size:15px;display:flex;gap:8px;align-items:center;background:rgba(20,3,15,.75);color:#fff;font-size:13px;padding:6px 10px;border-radius:20px;pointer-events:none}
+#notabtn[aria-pressed=true]{background:var(--sun);color:#0e0c2e;border-color:var(--sun)}
+.hud{position:absolute;left:12px;bottom:12px;font-size:15px;display:flex;gap:8px;align-items:center;background:rgba(8,7,28,.75);color:#fff;font-size:13px;padding:6px 10px;border-radius:20px;pointer-events:none}
 .live{font:400 15px Bungee,sans-serif;color:var(--sun);min-width:72px}
 .hud i{display:block;width:70px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
 .hud b{display:block;height:100%;width:0;background:var(--sun);transition:width .08s}
-.result{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(20,3,15,.88);color:#fff;padding:20px}
+.result{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(8,7,28,.88);color:#fff;padding:20px}
 .result .sc{font:400 clamp(64px,12vw,140px)/1 Bungee,sans-serif;color:var(--sun)}
 .result .msg{font-size:clamp(18px,2.4vw,26px);font-weight:800;margin:6px 0 4px}
-.result .det{color:#f6c9de;margin-bottom:14px}
+.result .det{color:#c9c6f2;margin-bottom:14px}
 .qsc{font:400 13px Bungee,sans-serif;color:var(--mag);margin-left:6px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:#2a0a20;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:20}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:#0e0c2e;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:20}
 @media(max-width:900px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{flex:none}}
 @media(prefers-reduced-motion:reduce){.tab{transition:none}}
 </style>
@@ -148,7 +156,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
 <header class="top">
   <div class="row1">
     <div>
-      <h1>Karaokê <span>de Casa</span></h1>
+      <h1 class="brand"><img src="logo.png" alt="Werlang's Music" width="640" height="585"></h1>
       <p class="sub"><span id="total">1.900</span> músicas por estilo. Ache a música e toque Cantar.</p>
     </div>
     <div class="tools">
@@ -244,6 +252,7 @@ function idle(){
   $("idle").hidden=false;
   if(!KEY){
     $("idle").innerHTML=`<div class="setup">
+      <img class="idlogo" src="logo.png" alt="">
       <h3>Falta só a chave do YouTube</h3>
       <p>É de graça e se faz uma vez só. Ela deixa este karaokê achar o vídeo certo sozinho.</p>
       <ol>
@@ -257,7 +266,7 @@ function idle(){
     </div>`;
     $("keysave").onclick=()=>{const v=$("keyin").value.trim();if(v.length<20){$("keyerr").hidden=false;$("keyerr").textContent="Essa chave parece incompleta. Copie de novo.";return}KEY=v;save("kc-key",KEY);idle();closePlayer();toast("Chave salva. Escolha uma música e toque Cantar!")};
   }else{
-    $("idle").innerHTML=`<div><h3>Pronto para cantar</h3><p>Escolha uma música na lista ou toque Sortear uma.</p></div>`;
+    $("idle").innerHTML=`<div><img class="idlogo" src="logo.png" alt=""><h3>Pronto para cantar</h3><p>Escolha uma música na lista ou toque Sortear uma.</p></div>`;
   }
 }
 function loadAPI(){if(window.YT&&window.YT.Player){apiReady=true;return}const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}
@@ -312,7 +321,7 @@ function ended(){
   const who=qi>=0&&fila[qi]&&fila[qi].who?fila[qi].who:"";
   const msg=sc>=90?"Arrasou! Pode gravar um disco.":sc>=75?"Mandou muito bem!":sc>=60?"Boa! Mais um ensaio e chega lá.":sc>=40?"Foi divertido, e é isso que importa.":"O microfone sentiu sua falta. Canta mais alto!";
   const hasNext=fila.some(f=>!f.done);
-  $("result").innerHTML=`<div><div class="det">${who?esc(who)+" · ":""}${esc(now?now.title:"")}</div><div class="sc">${sc}</div><div class="msg">${msg}</div><div class="det">${hasNext?"A próxima da fila começa em alguns segundos.":"Fim da fila."}</div>${hasNext?'<button class="btn sun" type="button" id="seguir">Próxima agora</button>':""}</div>`;
+  $("result").innerHTML=`<div><img class="rlogo" src="logo.png" alt=""><div class="det">${who?esc(who)+" · ":""}${esc(now?now.title:"")}</div><div class="sc">${sc}</div><div class="msg">${msg}</div><div class="det">${hasNext?"A próxima da fila começa em alguns segundos.":"Fim da fila."}</div>${hasNext?'<button class="btn sun" type="button" id="seguir">Próxima agora</button>':""}</div>`;
   $("result").hidden=false;
   clearTimeout(ended.t);
   if(hasNext){$("seguir").onclick=()=>{clearTimeout(ended.t);nextInQueue(true)};ended.t=setTimeout(()=>nextInQueue(true),9000)}
@@ -327,7 +336,7 @@ function nextInQueue(auto){
 
 /* ---------- caderno ---------- */
 function tabs(){
-  const items=[["Todas","#7a1a52",songs.length],["Favoritas","#c99400",favs.size],...CATS.map(c=>[c[0],c[1],songs.filter(s=>s.cat===c[0]).length])];
+  const items=[["Todas","#3a2d8a",songs.length],["Favoritas","#0fa3ae",favs.size],...CATS.map(c=>[c[0],c[1],songs.filter(s=>s.cat===c[0]).length])];
   $("tabs").innerHTML=items.map(([n,c,q])=>`<button class="tab" type="button" style="--c:${c}" data-cat="${esc(n)}" aria-pressed="${n===cat&&pick===null}">${n==="Favoritas"?"★ ":""}${esc(n)} <small>${q}</small></button>`).join("");
 }
 function card(s){
