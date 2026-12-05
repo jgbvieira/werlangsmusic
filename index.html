@@ -137,6 +137,8 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .vol{display:flex;gap:8px;align-items:center;color:#c9c6f2;font-size:15px;padding:0 8px}
 .vol input{width:120px;accent-color:var(--sun)}
+.seek{display:flex;gap:10px;align-items:center;color:#c9c6f2;font-size:15px;font-variant-numeric:tabular-nums}
+.seek input{flex:1;accent-color:var(--sun);height:22px;cursor:pointer}
 #notabtn[aria-pressed=true]{background:var(--sun);color:#0e0c2e;border-color:var(--sun)}
 .hud{position:absolute;left:12px;bottom:12px;font-size:15px;display:flex;gap:8px;align-items:center;background:rgba(8,7,28,.75);color:#fff;font-size:13px;padding:6px 10px;border-radius:20px;pointer-events:none}
 .live{font:400 15px Bungee,sans-serif;color:var(--sun);min-width:72px}
@@ -199,8 +201,11 @@ h2{font-size:24px;line-height:1.1;margin:0}
           <div class="hud" id="hud" hidden>Microfone <i><b id="hudbar"></b></i><span class="live" id="live">Nota --</span></div>
           <div class="result" id="result" hidden></div>
           <div class="idle" id="idle"></div></div>
+        <div class="seek"><span id="tcur">0:00</span><input id="seek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Posição da música"><span id="tdur">0:00</span></div>
         <div class="ctrl">
+          <button class="btn ghost" id="back10" type="button">⏪ 10 s</button>
           <button class="btn ghost" id="pp" type="button">Pausar</button>
+          <button class="btn ghost" id="fwd10" type="button">10 s ⏩</button>
           <button class="btn ghost" id="rs" type="button">Recomeçar</button>
           <label class="vol">Volume <input id="vol" type="range" min="0" max="100" value="100"></label>
           <button class="btn ghost" id="notabtn" type="button" aria-pressed="false">Nota: desligada</button>
@@ -455,6 +460,14 @@ $("notabtn").addEventListener("click",async()=>{SC.on=!SC.on;save("kc-nota",SC.o
 $("pp").addEventListener("click",()=>{if(!player)return;try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}});
 $("shield").addEventListener("click",()=>$("pp").click());
 $("rs").addEventListener("click",()=>{if(!player)return;resetScore();$("result").hidden=true;try{player.seekTo(0,true);player.playVideo()}catch(e){}});
+function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+let seeking=false;
+function jump(d){if(!player||!player.getCurrentTime)return;try{const t=player.getCurrentTime()+d;player.seekTo(Math.max(0,t),true)}catch(e){}}
+$("back10").addEventListener("click",()=>jump(-10));
+$("fwd10").addEventListener("click",()=>jump(10));
+$("seek").addEventListener("input",e=>{seeking=true;$("tcur").textContent=fmt(+e.target.value)});
+$("seek").addEventListener("change",e=>{seeking=false;try{player&&player.seekTo(+e.target.value,true)}catch(x){}});
+setInterval(()=>{if(!player||!player.getDuration||$("player").hidden)return;try{const d=player.getDuration()||0,c=player.getCurrentTime()||0;$("seek").max=d||100;$("tdur").textContent=fmt(d);if(!seeking){$("seek").value=c;$("tcur").textContent=fmt(c)}}catch(e){}},500);
 $("vol").addEventListener("input",e=>{try{player&&player.setVolume(+e.target.value)}catch(x){}});
 setNotaBtn();
 function openPlayer(){$("player").hidden=false;$("minibar").hidden=true;document.body.style.overflow="hidden"}
