@@ -137,7 +137,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .drawer label{font-size:14px;color:var(--soft);display:block;margin-top:10px}
 @media(max-width:1000px){.pbody{grid-template-columns:minmax(0,1fr)}.altwrap{max-height:none}.alts{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.player .screen{width:100%}}
 .scol{display:grid;gap:10px}
-.shield{position:absolute;inset:0;cursor:pointer}
+.shield{position:absolute;inset:0;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 110px),calc(100% - 240px) calc(100% - 110px),calc(100% - 240px) 100%,0 100%)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .vol{display:flex;gap:8px;align-items:center;color:#c9c6f2;font-size:15px;padding:0 8px}
 .vol input{width:120px;accent-color:var(--sun)}
@@ -497,7 +497,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="9f8ee56d36";
+  const VER="a604ad0d45";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
