@@ -461,7 +461,7 @@ $("sortear").addEventListener("click",()=>{
 });
 if(!["Todas","Favoritas",...CATS.map(c=>c[0])].includes(cat))cat="Todas";
 /* ---------- nota pelo microfone ---------- */
-const SENS=[0,3,2.3,1.8,1.45,1.2],NOTAS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+const SENS=[0,4,2.6,1.8,1.35,1.1],NOTAS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
 const SC={on:load("kc-nota",false),ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,hist:[],sens:load("kc-sens",3),dev:load("kc-mic",""),aec:load("kc-aec",true)};
 window.__SC=SC;
 function resetScore(){SC.frames=0;SC.voiced=0;SC.tune=0;SC.run=0;SC.disp=null;const l=document.getElementById("live");if(l)l.textContent="Nota --"}
@@ -499,7 +499,7 @@ function tick(){
   // while someone is singing, keep the base as it was (otherwise a long held note would become the new "silence")
   if((SC.run||0)<3||SC.run>130||SC.hist.length<15){SC.hist.push(rms);if(SC.hist.length>100)SC.hist.shift()}
   const srt=[...SC.hist].sort((a,b)=>a-b),fl=srt[Math.floor(srt.length*0.15)]||0;
-  const thr=Math.max(0.004,fl*SENS[SC.sens]),loud=rms>thr,f=loud?voicePitch():0;
+  const thr=Math.max(0.0025*SENS[SC.sens],fl*SENS[SC.sens]),loud=rms>thr,f=loud?voicePitch():0;
   SC.dbg={rms,fl,thr,loud,f,clar:SC.clar};
   // smoothed display like a VU meter: rises fast, falls slowly; the white line moves slowly too
   SC.lv=rms>(SC.lv||0)?(SC.lv||0)*0.45+rms*0.55:SC.lv*0.9+rms*0.1;SC.th=SC.th?SC.th*0.96+thr*0.04:thr;
@@ -581,7 +581,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="0940b0af5c";
+  const VER="b877ada916";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
