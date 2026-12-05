@@ -252,7 +252,7 @@ const save=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}}
 const PLAY='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
 
 let favs=new Set(load("kc-favs",[])),cat=load("kc-cat","Todas"),term="",shown=PAGE,pick=null;
-let fila=load("kc-fila2",[]),KEY=load("kc-key",""),cache=load("kc-cache",{});
+let fila=load("kc-fila2",[]),KEY=load("kc-key","")||"AIzaSyAUxOZ4W7xFs_codq5Az9x2H89j2os5Sik",cache=load("kc-cache",{});
 let player=null,apiReady=false,pendingVid=null,now=null,qi=-1;
 $("total").textContent=songs.length.toLocaleString("pt-BR");
 
@@ -492,7 +492,7 @@ idle();tabs();list();queue();loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="65ebf4bbdb";
+  const VER="dedad3fb22";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
