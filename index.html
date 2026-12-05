@@ -140,9 +140,9 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .scol{display:grid;gap:10px}
 .stage{width:min(100%,calc((100vh - 230px)*16/9));margin:0 auto}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 8px}
-.sbar img{height:40px;width:auto;order:2}.sbt{font-weight:800;color:inherit;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slogo{height:40px;width:auto}.sbt{font-weight:800;color:inherit;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage:fullscreen{width:100%;height:100%;display:flex;flex-direction:column;background:#050414;padding:10px 16px 16px;box-sizing:border-box;color:#fff}
-.stage:fullscreen .sbar img{height:64px}.stage:fullscreen .screen{flex:1;width:auto;height:auto;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.stage:fullscreen .slogo{height:64px}.stage:fullscreen .screen{flex:1;width:auto;height:auto;aspect-ratio:auto;border-radius:0;box-shadow:none}
 .screen:has(.result:not([hidden])) #yt,.screen:has(.idle:not([hidden])) #yt{visibility:hidden}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .vol{display:flex;gap:8px;align-items:center;color:#c9c6f2;font-size:15px;padding:0 8px}
@@ -166,6 +166,13 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .meter b.on{background:#3ee07a}
 .meter i{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;transition:left .15s}
 .mtst{font-size:20px;font-weight:800;min-height:30px}
+.qrbig{background:#fff;border-radius:16px;padding:12px;justify-self:center;line-height:0}.qrbig img{width:min(280px,62vw);height:auto;image-rendering:pixelated}
+.cellink{text-align:center;word-break:break-all;font-size:13px!important}
+.sqr{display:flex;align-items:center;gap:8px;margin-left:auto;text-align:right;font-size:12px;line-height:1.15;font-weight:700}.sqr img{width:52px;height:52px;background:#fff;padding:3px;border-radius:6px;image-rendering:pixelated}
+.stage:fullscreen .sqr img{width:110px;height:110px;padding:6px}.stage:fullscreen .sqr small{font-size:20px}
+.fonebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;max-width:1440px;margin:12px auto 0;padding:12px 16px;border-radius:16px;background:#fff3c4;color:#1b1748}
+.fonebar label{display:flex;gap:8px;align-items:center;font-weight:800}.fonebar input{font:inherit;font-size:17px;padding:8px 12px;border-radius:10px;border:2px solid #3a2d8a;width:190px}
+body.fone #sortear,body.fone .mtopen,body.fone #celbtn,body.fone #filabtn,body.fone .tvonly,body.fone #minibar{display:none!important}
 .mtst.ok{color:#3ee07a}
 .mt .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .mt .chk{display:flex;gap:8px;align-items:center;font-size:15px;color:#c9c6f2}
@@ -184,7 +191,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
   <div class="row1">
     <div>
       <h1 class="brand"><img src="logo.png" alt="Werlang's Music" width="640" height="585"></h1>
-      <p class="sub"><span id="total">1.900</span> músicas por estilo. Ache a música e toque Cantar.</p>
+      <p class="sub" id="sub"><span id="total">1.900</span> músicas por estilo. Ache a música e toque Cantar.</p>
     </div>
     <div class="tools">
       <div class="search">
@@ -193,9 +200,11 @@ h2{font-size:24px;line-height:1.1;margin:0}
       </div>
       <button class="btn sun" id="sortear" type="button">Sortear uma</button>
       <button class="btn lite mtopen" type="button" aria-label="Testar microfone">🎤 Microfone</button>
+      <button class="btn lite" id="celbtn" type="button">📱 Pedir pelo celular</button>
       <button class="btn lite" id="filabtn" type="button" aria-label="Abrir a fila">Fila <span class="badge" id="qbadge" hidden></span></button>
     </div>
   </div>
+  <div class="fonebar" id="fonebar" hidden><b>📱 Você está pedindo música para a TV</b><label>Seu nome <input id="fonenome" type="text" maxlength="30" placeholder="Escreva seu nome" autocomplete="given-name"></label></div>
   <nav class="tabs" id="tabs" aria-label="Estilos musicais"></nav>
 </header>
 
@@ -205,7 +214,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
     <div class="list" id="lista"></div>
     <button class="btn more" id="mais" type="button" hidden>Mostrar mais</button>
   </section>
-  <p class="foot">
+  <p class="foot tvonly">
     <span>Sem anúncios: entre na sua conta do YouTube Premium aqui no Chrome. <a href="https://www.youtube.com" target="_blank" rel="noopener">Abrir o YouTube para entrar</a></span>
     <button class="link mtopen" type="button">🎤 Testar o microfone da nota</button>
     <button class="link" id="trocachave" type="button">Trocar a chave do YouTube</button>
@@ -238,7 +247,7 @@ h2{font-size:24px;line-height:1.1;margin:0}
     </div>
     <div class="pbody">
       <div class="scol">
-        <div class="stage" id="stage"><div class="sbar"><img src="logo.png" alt="Werlang's Music"><span class="sbt" id="sbt"></span></div>
+        <div class="stage" id="stage"><div class="sbar"><span class="sbt" id="sbt"></span><span class="sqr" id="sqr" hidden><small>Peça sua música<br>pelo celular</small><img id="sqrimg" alt="QR code para pedir música pelo celular"></span><img class="slogo" src="logo.png" alt="Werlang's Music"></div>
         <div class="screen" id="screen"><div id="yt"></div>
           <div class="result" id="result" hidden></div>
           <div class="idle" id="idle"></div></div></div>
@@ -274,6 +283,13 @@ h2{font-size:24px;line-height:1.1;margin:0}
   <button class="link" id="limpar" type="button">Limpar a fila</button>
   <p class="note">Quando uma música da fila termina, a próxima começa sozinha. A fila e as favoritas ficam guardadas neste computador.</p>
 </aside>
+<div class="mt" id="celmodal" role="dialog" aria-modal="true" aria-label="Pedir música pelo celular" hidden><div>
+  <h2>Pedir pelo celular</h2>
+  <p>Aponte a câmera do celular para o código. Abre a lista de músicas: a pessoa escreve o nome, escolhe a música e toca <b>Pedir</b>. O pedido entra na fila desta TV. Não precisa instalar nada.</p>
+  <div class="qrbig" id="qrbig"></div>
+  <p class="cellink" id="cellink"></p>
+  <div class="row"><span class="mtst" id="celst">Conectando…</span><button class="btn sun" id="celfechar" type="button">Fechar</button></div>
+</div></div>
 <div class="toast" id="aviso" role="status" hidden></div>
 
 <script>
@@ -289,6 +305,50 @@ const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const load=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch(e){return def}};
 const save=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
 const PLAY='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
+// ---- pedidos pelo celular (via ntfy.sh, sem conta) ----
+const FONE=(new URLSearchParams(location.search).get("sala")||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,24);
+let sala=load("kc-sala","");
+if(!sala){sala=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");save("kc-sala",sala)}
+const TOPIC="https://ntfy.sh/werlangsmusic-"+(FONE||sala);
+const ROOMURL=location.origin+location.pathname+"?sala="+sala;
+let qrURL="";
+function makeQR(){
+  if(qrURL)return Promise.resolve(qrURL);
+  return new Promise(ok=>{
+    const go=()=>{try{const q=qrcode(0,"M");q.addData(ROOMURL);q.make();qrURL=q.createDataURL(8,2)}catch(e){}ok(qrURL)};
+    if(window.qrcode)return go();
+    const sc=document.createElement("script");sc.src="qrcode.js";sc.onload=go;sc.onerror=()=>ok("");document.head.appendChild(sc);
+  });
+}
+let celOn=false;
+function celStatus(on){celOn=on;const el=document.getElementById("celst");if(el){el.textContent=on?"✓ Pronto para receber pedidos":"Conectando… (precisa de internet)";el.className="mtst"+(on?" ok":"")}}
+function listen(){
+  const seen=new Set(load("kc-pseen",[])),last=load("kc-plast","");
+  const es=new EventSource(TOPIC+"/sse"+(last?"?since="+encodeURIComponent(last):""));
+  es.onopen=()=>celStatus(true);
+  es.onerror=()=>celStatus(false);
+  es.onmessage=ev=>{
+    let m,p;try{m=JSON.parse(ev.data)}catch(x){return}
+    if(m.event!=="message"||!m.id||seen.has(m.id))return;
+    seen.add(m.id);save("kc-pseen",[...seen].slice(-300));save("kc-plast",m.id);
+    try{p=JSON.parse(m.message)}catch(x){return}
+    const t=String(p.t||"").trim().slice(0,120),a=String(p.a||"").trim().slice(0,80),w=String(p.w||"").trim().slice(0,30);
+    if(!t)return;
+    fila.push({title:t,artist:a,who:w,done:false});save("kc-fila2",fila);queue();
+    toast(`📱 ${w||"Alguém"} pediu: ${t}${a?" · "+a:""}`);
+  };
+}
+async function pedir(title,artist,btn){
+  const w=document.getElementById("fonenome").value.trim();
+  if(!w){toast("Escreva seu nome lá em cima primeiro.");document.getElementById("fonenome").focus();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(btn)btn.disabled=true;
+  try{
+    const r=await fetch(TOPIC,{method:"POST",body:JSON.stringify({t:title,a:artist,w})});
+    if(!r.ok)throw new Error(r.status);
+    toast(`✓ Pedido enviado: ${title}. Fique de olho na TV!`);
+    if(btn){btn.textContent="✓ Pedida"}
+  }catch(e){toast("Não deu para enviar. Confira a internet e tente de novo.");if(btn)btn.disabled=false}
+}
 
 let favs=new Set(load("kc-favs",[])),cat=load("kc-cat","Todas"),term="",shown=PAGE,pick=null;
 let fila=load("kc-fila2",[]),KEY=load("kc-key","")||"AIzaSyAUxOZ4W7xFs_codq5Az9x2H89j2os5Sik",cache=load("kc-cache",{});
@@ -412,10 +472,10 @@ function card(s){
     <span class="t">${esc(s.title)}</span>
     <span class="a">${esc(s.artist)}</span>
     <div class="acts">
-      <button class="play" type="button" data-sing="${s.id}">${PLAY} Cantar</button>
+      ${FONE?`<button class="play" type="button" data-pedir="${s.id}">${PLAY} Pedir</button>`:`<button class="play" type="button" data-sing="${s.id}">${PLAY} Cantar</button>`}
       <div class="mini">
         <button class="icon${on?" on":""}" type="button" data-fav="${s.id}" aria-label="${on?"Tirar das":"Guardar nas"} favoritas" title="Favorita">${on?"★":"☆"}</button>
-        <button class="icon" type="button" data-add="${s.id}" aria-label="Adicionar à fila" title="Adicionar à fila">+</button>
+        ${FONE?"":`<button class="icon" type="button" data-add="${s.id}" aria-label="Adicionar à fila" title="Adicionar à fila">+</button>`}
       </div>
     </div>
   </article>`;
@@ -435,7 +495,7 @@ function list(){$("porcantor").hidden=true;
     $("titulo").textContent=(t?`Busca: "${term.trim()}"`+(cat!=="Todas"?` em ${cat}`:""):cat)+(who?" · "+who:"");
   }
   $("conta").textContent=v.length===1?"1 música":v.length.toLocaleString("pt-BR")+" músicas";
-  const free=t?`<div class="empty"><p>${v.length?"Não achou a versão que queria?":"Essa não está na lista, mas dá para cantar mesmo assim."}</p><button class="play" type="button" data-free="1">${PLAY} Cantar "${esc(term.trim())}"</button> <button class="btn ghost" type="button" data-freeadd="1">+ Adicionar à fila</button></div>`:"";
+  const free=t?`<div class="empty"><p>${v.length?"Não achou a versão que queria?":"Essa não está na lista, mas dá para cantar mesmo assim."}</p>${FONE?`<button class="play" type="button" data-freepedir="1">${PLAY} Pedir "${esc(term.trim())}"</button>`:`<button class="play" type="button" data-free="1">${PLAY} Cantar "${esc(term.trim())}"</button> <button class="btn ghost" type="button" data-freeadd="1">+ Adicionar à fila</button>`}</div>`:"";
   if(!v.length){
     $("lista").innerHTML=t?free:`<div class="empty"><p>${cat==="Favoritas"?"Nenhuma favorita ainda. Toque na ☆ de uma música para guardar aqui.":"Nada por aqui."}</p></div>`;
     $("mais").hidden=true;return;
@@ -463,6 +523,8 @@ function reset(){shown=PAGE;pick=null}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.pedir){const x=songs[+d.pedir];pedir(x.title,x.artist,b);return}
+  if(d.freepedir){pedir(term.trim(),"",b);return}
   if(d.cat){cat=d.cat;who="";save("kc-cat",cat);reset();tabs();list();return}
   if(d.sing){const s=songs[+d.sing];sing(s.title,s.artist);return}
   if(d.free){sing(term.trim(),"");return}
@@ -602,15 +664,28 @@ $("parar").addEventListener("click",stopAll);
 $("filabtn").addEventListener("click",()=>drawer(true));
 $("fechafila").addEventListener("click",()=>drawer(false));
 $("scrim").addEventListener("click",()=>drawer(false));
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("mictest").hidden)closeMicTest();else if(!$("drawer").hidden)drawer(false);else if(!$("player").hidden&&!document.fullscreenElement)closePlayer()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("celmodal").hidden){$("celmodal").hidden=true;return}if(!$("mictest").hidden)closeMicTest();else if(!$("drawer").hidden)drawer(false);else if(!$("player").hidden&&!document.fullscreenElement)closePlayer()});
 if(location.protocol==="file:"){toast("Abra pelo atalho Abrir Karaokê para o vídeo funcionar.")}
-idle();tabs();list();queue();loadAPI();
+if(FONE){
+  document.body.classList.add("fone");$("fonebar").hidden=false;
+  $("sub").innerHTML="Escolha a música e toque <b>Pedir</b>. Ela entra na fila da TV.";
+  $("fonenome").value=load("kc-nome","");
+  $("fonenome").addEventListener("input",e=>save("kc-nome",e.target.value.trim()));
+}else{
+  const celOpen=async()=>{$("celmodal").hidden=false;celStatus(celOn);$("cellink").textContent=ROOMURL;const u=await makeQR();$("qrbig").innerHTML=u?`<img src="${u}" alt="QR code para pedir música">`:"";};
+  $("celbtn").addEventListener("click",celOpen);
+  $("celfechar").addEventListener("click",()=>{$("celmodal").hidden=true});
+  $("celmodal").addEventListener("click",e=>{if(e.target.id==="celmodal")$("celmodal").hidden=true});
+  makeQR().then(u=>{if(u){$("sqrimg").src=u;$("sqr").hidden=false}});
+  listen();
+}
+idle();tabs();list();queue();if(!FONE)loadAPI();
 }
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="747da689df";
+  const VER="e1aafa6a14";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){

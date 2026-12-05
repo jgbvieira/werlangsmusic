@@ -38,7 +38,8 @@
   <li><strong>Search text.</strong> When you press “Cantar” (sing), the song name and artist are sent to the YouTube Data API to find matching videos. Nothing else is sent.</li>
   <li><strong>Data saved only on your own device</strong> (browser local storage): your favorite songs, the song queue, settings (volume, microphone and score options) and a list of video results already found (video ID, title and channel name), so the same song does not need to be searched again. Saved video results are kept for no more than 30 days; after that they are deleted and searched again when needed.</li>
   <li><strong>Microphone (optional).</strong> If you turn on the singing score, the browser asks for microphone access. The sound is analyzed live on your device only to estimate a score. It is never recorded, stored or sent anywhere.</li>
-  <li>The app has <strong>no server and no database</strong>. It does not collect, store, share or sell personal information, and it shows no advertising of its own.</li>
+  <li><strong>Song requests from phones (optional).</strong> Guests can scan a QR code to request a song from their phone. The request (song name, artist and the first name the guest types) is passed to the TV through <a href="https://ntfy.sh">ntfy.sh</a>, a public message relay, using a random room code. ntfy.sh deletes these messages automatically after about 12 hours. No YouTube data is sent this way.</li>
+  <li>The app has <strong>no server and no database</strong> of its own. It does not collect, store, share or sell personal information, and it shows no advertising of its own.</li>
   <li>The app does not use cookies of its own. The embedded YouTube player may set cookies and collect information as described in the Google Privacy Policy.</li>
 </ul>
 
@@ -69,7 +70,8 @@
   <li>Ao apertar “Cantar”, só o nome da música e do cantor vão para a busca do YouTube.</li>
   <li>Favoritas, fila, ajustes e vídeos já encontrados ficam <strong>só no seu aparelho</strong> (armazenamento do navegador). Os vídeos encontrados ficam guardados por no máximo 30 dias; depois são apagados e buscados de novo quando precisar.</li>
   <li><strong>Microfone (opcional):</strong> se você ligar a nota, o som é analisado na hora, no próprio aparelho, só para calcular a nota. Nunca é gravado nem enviado.</li>
-  <li>O app não tem servidor nem banco de dados, não coleta, não vende e não compartilha dados pessoais.</li>
+  <li><strong>Pedidos pelo celular (opcional):</strong> o nome da música, do cantor e o nome que o convidado escreve passam do celular para a TV pelo <a href="https://ntfy.sh">ntfy.sh</a>, um serviço público de mensagens, com um código de sala aleatório. As mensagens são apagadas sozinhas em cerca de 12 horas.</li>
+  <li>O app não tem servidor nem banco de dados próprios, não coleta, não vende e não compartilha dados pessoais.</li>
   <li>Para apagar tudo, limpe os dados deste site nas configurações do navegador. Você também pode revisar acessos de apps à sua conta Google em <a href="https://security.google.com/settings/security/permissions">security.google.com/settings/security/permissions</a>.</li>
   <li>Contato: abra uma mensagem em <a href="https://github.com/jgbvieira/werlangsmusic/issues">github.com/jgbvieira/werlangsmusic/issues</a>.</li>
 </ul>
