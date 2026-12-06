@@ -565,7 +565,7 @@ $("sortear").addEventListener("click",()=>{
 if(!["Todas","Favoritas",...CATS.map(c=>c[0])].includes(cat))cat="Todas";
 /* ---------- nota pelo microfone ---------- */
 const SENS=[0,4,2.6,1.8,1.35,1.1],NOTAS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
-let NM=load("kc-notamode",load("kc-nota",false)?"mic":"off");
+let NM=load("kc-notamode2",(load("kc-notamode","")||load("kc-nota",false))?"fake":"off");save("kc-notamode2",NM);
 const FK={val:0,target:0,t:null};
 const SC={on:NM==="mic",ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,hist:[],sens:load("kc-sens",3),dev:load("kc-mic",""),aec:load("kc-aec",true)};
 window.__SC=SC;
@@ -657,7 +657,7 @@ $("mictest").addEventListener("click",e=>{if(e.target.id==="mictest")closeMicTes
 $("mtsens").addEventListener("input",e=>{SC.sens=+e.target.value;save("kc-sens",SC.sens);SC.th=null});
 $("mtdev").addEventListener("change",async e=>{SC.dev=e.target.value;save("kc-mic",SC.dev);await micRestart()});
 $("mtaec").addEventListener("change",async e=>{SC.aec=e.target.checked;save("kc-aec",SC.aec);await micRestart()});
-$("notabtn").addEventListener("click",async()=>{NM=NM==="off"?"fake":NM==="fake"?"mic":"off";save("kc-notamode",NM);SC.on=NM==="mic";save("kc-nota",SC.on);setNotaBtn();if(NM==="fake"){micOff();if(now)fakeStart();toast("Nota de brincadeira ligada: não usa microfone, é só para animar.");return}fakeStop();if(SC.on){if(!SC.ctx&&await micOn())toast("Nota ligada. Use 'Testar microfone' pra conferir se ele está ouvindo você.")}else micOff()});
+$("notabtn").addEventListener("click",async()=>{NM=NM==="off"?"fake":NM==="fake"?"mic":"off";save("kc-notamode2",NM);SC.on=NM==="mic";save("kc-nota",SC.on);setNotaBtn();if(NM==="fake"){micOff();if(now)fakeStart();toast("Nota de brincadeira ligada: não usa microfone, é só para animar.");return}fakeStop();if(SC.on){if(!SC.ctx&&await micOn())toast("Nota ligada. Use 'Testar microfone' pra conferir se ele está ouvindo você.")}else micOff()});
 $("pp").addEventListener("click",()=>{if(!player)return;try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}});
 
 $("rs").addEventListener("click",()=>{if(!player)return;resetScore();fakeStart();$("idle").hidden=true;$("result").hidden=true;try{player.seekTo(0,true);player.playVideo()}catch(e){}});
@@ -702,7 +702,7 @@ idle();tabs();list();queue();if(!FONE)loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="421003435b";
+  const VER="e2f911459a";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
