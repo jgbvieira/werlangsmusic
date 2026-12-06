@@ -261,6 +261,7 @@ body.fone #sortear,body.fone .mtopen,body.fone #celbtn,body.fone #filabtn,body.f
           <button class="btn ghost" id="pp" type="button">Pausar</button>
           <button class="btn ghost" id="fwd10" type="button">10 s ⏩</button>
           <button class="btn ghost" id="rs" type="button">Recomeçar</button>
+          <button class="btn ghost" id="cheia2" type="button">⛶ Tela cheia</button>
           <label class="vol">Volume <input id="vol" type="range" min="0" max="100" value="100"></label>
           <button class="btn ghost" id="notabtn" type="button" aria-pressed="false">Nota: desligada</button>
           <button class="btn ghost mtopen" type="button">🎤 Testar microfone</button>
@@ -355,7 +356,7 @@ async function pedir(title,artist,btn){
 
 let favs=new Set(load("kc-favs",[])),cat=load("kc-cat","Todas"),term="",shown=PAGE,pick=null;
 let fila=load("kc-fila2",[]),KEY=load("kc-key","")||"AIzaSyAUxOZ4W7xFs_codq5Az9x2H89j2os5Sik",cache=load("kc-cache",{});
-let player=null,apiReady=false,pendingVid=null,now=null,qi=-1;
+let player=null,apiReady=false,pendingVid=null,now=null,qi=-1,curVid="";
 $("total").textContent=songs.length.toLocaleString("pt-BR");
 
 /* ---------- palco ---------- */
@@ -383,12 +384,13 @@ function idle(){
 function loadAPI(){if(window.YT&&window.YT.Player){apiReady=true;return}const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pendingVid){const v=pendingVid;pendingVid=null;playVid(v)}};
 function playVid(vid){
+  curVid=vid;
   $("idle").hidden=true;$("result").hidden=true;resetScore();if(SC.on&&!SC.ctx)micOn();
-  if(!apiReady){pendingVid=vid;loadAPI();clearTimeout(playVid.t);playVid.t=setTimeout(()=>{if(!apiReady&&pendingVid){const v=pendingVid;pendingVid=null;$("yt").outerHTML=`<iframe id="yt" src="https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&controls=1&iv_load_policy=3" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`}},5000);return}
+  if(!apiReady){pendingVid=vid;loadAPI();clearTimeout(playVid.t);playVid.t=setTimeout(()=>{if(!apiReady&&pendingVid){const v=pendingVid;pendingVid=null;$("yt").outerHTML=`<iframe id="yt" src="https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&controls=1&fs=0&iv_load_policy=3" allow="autoplay; encrypted-media; picture-in-picture"></iframe>`}},5000);return}
   if(!player&&$("yt").tagName==="IFRAME"){$("yt").outerHTML='<div id="yt"></div>'}
   if(!player){
-    player=new YT.Player("yt",{videoId:vid,playerVars:{autoplay:1,rel:0,playsinline:1,controls:1,fs:1,iv_load_policy:3,origin:location.origin},
-      events:{onReady:()=>{try{player.setVolume(+$("vol").value)}catch(e){}},onStateChange:e=>{SC.playing=e.data===1;$("pp").textContent=e.data===1?"Pausar":"Continuar";$("hud").hidden=!(SC.on&&SC.playing);if(e.data===0)ended()},onError:()=>badVideo()}});
+    player=new YT.Player("yt",{videoId:vid,playerVars:{autoplay:1,rel:0,playsinline:1,controls:1,fs:0,iv_load_policy:3,origin:location.origin},
+      events:{onReady:()=>{try{player.setVolume(+$("vol").value)}catch(e){}},onStateChange:e=>{if((e.data===1||e.data===3)&&curVid){let id="";try{id=(player.getVideoData()||{}).video_id||""}catch(x){}if(id&&id!==curVid){SC.playing=false;try{player.stopVideo()}catch(x){}endScreen();return}}if(e.data===1)$("idle").hidden=true;SC.playing=e.data===1;$("pp").textContent=e.data===1?"Pausar":"Continuar";$("hud").hidden=!(SC.on&&SC.playing);if(e.data===0)ended()},onError:()=>badVideo()}});
   }else player.loadVideoById(vid);
 }
 // a karaoke video = sing-along with lyrics on screen (not lessons, reactions or plain instrumentals)
@@ -443,10 +445,12 @@ function renderAlts(){
   $("alts").innerHTML=r.map((v,i)=>`<button class="alt" type="button" data-alt="${i}" aria-current="${i===now.i}"><img src="${esc(v.th||"https://i.ytimg.com/vi/"+v.id+"/mqdefault.jpg")}" alt="" loading="lazy"><span>${esc(v.t)}<br><small>${esc(v.c)}</small></span></button>`).join("");
 }
 function badVideo(){if(now&&now.i<now.res.length-1){now.i++;playVid(now.res[now.i].id);renderAlts();toast("Esse vídeo não deixa tocar fora do YouTube. Passei para a próxima versão.")}}
+function endScreen(){$("idle").innerHTML=`<div><img class="idlogo" src="logo.png" alt=""><h3>Música encerrada</h3><p>Escolha outra na lista ou toque Próxima da fila.</p></div>`;$("idle").hidden=false}
 function ended(){
+  try{player.stopVideo()}catch(e){}
   const sc=SC.on?finalScore():null;
   if(qi>=0&&fila[qi]){fila[qi].done=true;if(sc!==null)fila[qi].score=sc;save("kc-fila2",fila);queue()}
-  if(sc===null){nextInQueue(true);return}
+  if(sc===null){if(fila.some(f=>!f.done))nextInQueue(true);else{qi=-1;queue();endScreen()}return}
   const who=qi>=0&&fila[qi]&&fila[qi].who?fila[qi].who:"";
   const msg=sc>=90?"Arrasou! Pode gravar um disco.":sc>=75?"Mandou muito bem!":sc>=60?"Boa! Mais um ensaio e chega lá.":sc>=40?"Foi divertido, e é isso que importa.":"O microfone sentiu sua falta. Canta mais alto!";
   const hasNext=fila.some(f=>!f.done);
@@ -541,6 +545,7 @@ document.addEventListener("click",e=>{
   if(d.del){const i=+d.del;fila.splice(i,1);if(qi===i)qi=-1;else if(qi>i)qi--;save("kc-fila2",fila);queue();return}
 });
 $("prox").addEventListener("click",()=>{if(qi>=0&&fila[qi]){fila[qi].done=true;save("kc-fila2",fila)}nextInQueue(false)});
+$("cheia2").addEventListener("click",()=>$("cheia").click());
 $("cheia").addEventListener("click",()=>{const el=$("stage");(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>toast("Use o botão de tela cheia do próprio vídeo."))});
 $("mais").addEventListener("click",()=>{shown+=PAGE;list()});
 $("limpar").addEventListener("click",()=>{fila=[];qi=-1;save("kc-fila2",fila);queue()});
@@ -689,7 +694,7 @@ idle();tabs();list();queue();if(!FONE)loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="231696fc2d";
+  const VER="c85b41c7b8";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
