@@ -570,8 +570,8 @@ const FK={val:0,target:0,t:null};
 const SC={on:NM==="mic",ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,hist:[],sens:load("kc-sens",3),dev:load("kc-mic",""),aec:load("kc-aec",true)};
 window.__SC=SC;
 function resetScore(){SC.frames=0;SC.voiced=0;SC.tune=0;SC.run=0;SC.disp=null;const l=document.getElementById("live");if(l)l.textContent="Nota --"}
-function fakeTick(){if(!SC.playing)return;if(Math.abs(FK.val-FK.target)<0.5||Math.random()<0.04)FK.target=65+Math.random()*34;FK.val+=Math.sign(FK.target-FK.val)*Math.min(1,Math.abs(FK.target-FK.val));$("snv").textContent=Math.round(FK.val)}
-function fakeStart(){clearInterval(FK.t);$("snota").hidden=NM!=="fake";if(NM!=="fake")return;FK.val=68+Math.random()*12;FK.target=65+Math.random()*34;$("snv").textContent=Math.round(FK.val);FK.t=setInterval(fakeTick,700)}
+function fakeTick(){if(!SC.playing||Math.random()<0.35)return;if(Math.abs(FK.val-FK.target)<0.5||Math.random()<0.04)FK.target=65+Math.random()*34;FK.val+=Math.sign(FK.target-FK.val)*Math.min(1,Math.abs(FK.target-FK.val));$("snv").textContent=Math.round(FK.val)}
+function fakeStart(){clearInterval(FK.t);$("snota").hidden=NM!=="fake";if(NM!=="fake")return;FK.val=68+Math.random()*12;FK.target=65+Math.random()*34;$("snv").textContent=Math.round(FK.val);FK.t=setInterval(fakeTick,2500)}
 function fakeStop(){clearInterval(FK.t);$("snota").hidden=true}
 function setNotaBtn(){$("notabtn").textContent=NM==="fake"?"Nota: brincadeira ✨":NM==="mic"?"Nota: microfone":"Nota: desligada";$("notabtn").setAttribute("aria-pressed",NM!=="off");$("hud").hidden=!(SC.on&&SC.playing)}
 async function micOn(){
@@ -702,7 +702,7 @@ idle();tabs();list();queue();if(!FONE)loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="e2f911459a";
+  const VER="7782efff1f";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){
