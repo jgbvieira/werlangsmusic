@@ -171,6 +171,8 @@ h2{font-size:24px;line-height:1.1;margin:0}
 .sbt,.sreq{flex:1;min-width:0}.sreq{background:var(--sun);color:#0e0c2e;font-weight:800;padding:8px 14px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .5s ease-out 2}
 @keyframes pop{0%{transform:scale(.92);opacity:.4}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}
 .stage:fullscreen .sbt,.stage:fullscreen .sreq{font-size:26px}
+.snota{flex:none;background:#0e0c2e;color:#fff;border:2px solid var(--sun);border-radius:14px;padding:6px 12px;font-weight:800;font-size:16px;white-space:nowrap}.snota b{color:var(--sun);font:400 22px Bungee,sans-serif;display:inline-block;min-width:2.2ch;text-align:right;transition:color .3s}
+.stage:fullscreen .snota{font-size:22px;padding:8px 16px}.stage:fullscreen .snota b{font-size:38px}
 .sqr{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12px;line-height:1.15;font-weight:700}.sqr img{width:52px;height:52px;background:#fff;padding:3px;border-radius:6px;image-rendering:pixelated}
 .stage:fullscreen .sqr img{width:110px;height:110px;padding:6px}.stage:fullscreen .sqr small{font-size:16px}
 .fonebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;max-width:1440px;margin:12px auto 0;padding:12px 16px;border-radius:16px;background:#fff3c4;color:#1b1748}
@@ -250,7 +252,7 @@ body.fone #sortear,body.fone .mtopen,body.fone #celbtn,body.fone #filabtn,body.f
     </div>
     <div class="pbody">
       <div class="scol">
-        <div class="stage" id="stage"><div class="sbar"><span class="sqr" id="sqr" hidden><img id="sqrimg" alt="QR code para pedir música pelo celular"><small>Peça sua música<br>pelo celular</small></span><span class="sbt" id="sbt"></span><span class="sreq" id="sreq" hidden></span><img class="slogo" src="logo.png" alt="Werlang's Music"></div>
+        <div class="stage" id="stage"><div class="sbar"><span class="sqr" id="sqr" hidden><img id="sqrimg" alt="QR code para pedir música pelo celular"><small>Peça sua música<br>pelo celular</small></span><span class="sbt" id="sbt"></span><span class="sreq" id="sreq" hidden></span><span class="snota" id="snota" hidden>🎤 Nota <b id="snv">--</b></span><img class="slogo" src="logo.png" alt="Werlang's Music"></div>
         <div class="screen" id="screen"><div id="yt"></div>
           <div class="result" id="result" hidden></div>
           <div class="idle" id="idle"></div></div></div>
@@ -385,7 +387,7 @@ function loadAPI(){if(window.YT&&window.YT.Player){apiReady=true;return}const s=
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pendingVid){const v=pendingVid;pendingVid=null;playVid(v)}};
 function playVid(vid){
   curVid=vid;
-  $("idle").hidden=true;$("result").hidden=true;resetScore();if(SC.on&&!SC.ctx)micOn();
+  $("idle").hidden=true;$("result").hidden=true;resetScore();fakeStart();if(SC.on&&!SC.ctx)micOn();
   if(!apiReady){pendingVid=vid;loadAPI();clearTimeout(playVid.t);playVid.t=setTimeout(()=>{if(!apiReady&&pendingVid){const v=pendingVid;pendingVid=null;$("yt").outerHTML=`<iframe id="yt" src="https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&controls=1&fs=0&iv_load_policy=3" allow="autoplay; encrypted-media; picture-in-picture"></iframe>`}},5000);return}
   if(!player&&$("yt").tagName==="IFRAME"){$("yt").outerHTML='<div id="yt"></div>'}
   if(!player){
@@ -445,14 +447,15 @@ function renderAlts(){
   $("alts").innerHTML=r.map((v,i)=>`<button class="alt" type="button" data-alt="${i}" aria-current="${i===now.i}"><img src="${esc(v.th||"https://i.ytimg.com/vi/"+v.id+"/mqdefault.jpg")}" alt="" loading="lazy"><span>${esc(v.t)}<br><small>${esc(v.c)}</small></span></button>`).join("");
 }
 function badVideo(){if(now&&now.i<now.res.length-1){now.i++;playVid(now.res[now.i].id);renderAlts();toast("Esse vídeo não deixa tocar fora do YouTube. Passei para a próxima versão.")}}
-function endScreen(){$("idle").innerHTML=`<div><img class="idlogo" src="logo.png" alt=""><h3>Música encerrada</h3><p>Escolha outra na lista ou toque Próxima da fila.</p></div>`;$("idle").hidden=false}
+function funny(sc){const L=sc>=95?["Os jurados choraram. Liga pra gravadora!","Isso foi um show! Cadê o contrato?","Até o vizinho bateu palma."]:sc>=85?["Mandou muito! Já pode cobrar ingresso.","Voz de ouro! Só faltou o chapéu de cowboy.","O microfone pediu autógrafo."]:sc>=75?["Bonito! A plateia pediu bis (acho que era bis).","Afinado igual viola nova… quase.","Mais um ensaio e vai pro Domingão."]:["Valeu pela coragem! O importante é se divertir.","Teve emoção, teve paixão, teve… desafinação.","O cachorro do vizinho concordou com cada nota."];return L[Math.floor(Math.random()*L.length)]}
+function endScreen(){fakeStop();$("idle").innerHTML=`<div><img class="idlogo" src="logo.png" alt=""><h3>Música encerrada</h3><p>Escolha outra na lista ou toque Próxima da fila.</p></div>`;$("idle").hidden=false}
 function ended(){
   try{player.stopVideo()}catch(e){}
-  const sc=SC.on?finalScore():null;
+  const fake=NM==="fake";const sc=fake?Math.round(FK.val):SC.on?finalScore():null;fakeStop();
   if(qi>=0&&fila[qi]){fila[qi].done=true;if(sc!==null)fila[qi].score=sc;save("kc-fila2",fila);queue()}
   if(sc===null){if(fila.some(f=>!f.done))nextInQueue(true);else{qi=-1;queue();endScreen()}return}
   const who=qi>=0&&fila[qi]&&fila[qi].who?fila[qi].who:"";
-  const msg=sc>=90?"Arrasou! Pode gravar um disco.":sc>=75?"Mandou muito bem!":sc>=60?"Boa! Mais um ensaio e chega lá.":sc>=40?"Foi divertido, e é isso que importa.":"O microfone sentiu sua falta. Canta mais alto!";
+  const msg=fake?funny(sc):sc>=90?"Arrasou! Pode gravar um disco.":sc>=75?"Mandou muito bem!":sc>=60?"Boa! Mais um ensaio e chega lá.":sc>=40?"Foi divertido, e é isso que importa.":"O microfone sentiu sua falta. Canta mais alto!";
   const hasNext=fila.some(f=>!f.done);
   $("result").innerHTML=`<div><img class="rlogo" src="logo.png" alt=""><div class="det">${who?esc(who)+" · ":""}${esc(now?now.title:"")}</div><div class="sc">${sc}</div><div class="msg">${msg}</div><div class="det">${hasNext?"A próxima da fila começa em alguns segundos.":"Fim da fila."}</div>${hasNext?'<button class="btn sun" type="button" id="seguir">Próxima agora</button>':""}</div>`;
   $("result").hidden=false;
@@ -562,10 +565,15 @@ $("sortear").addEventListener("click",()=>{
 if(!["Todas","Favoritas",...CATS.map(c=>c[0])].includes(cat))cat="Todas";
 /* ---------- nota pelo microfone ---------- */
 const SENS=[0,4,2.6,1.8,1.35,1.1],NOTAS=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
-const SC={on:load("kc-nota",false),ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,hist:[],sens:load("kc-sens",3),dev:load("kc-mic",""),aec:load("kc-aec",true)};
+let NM=load("kc-notamode",load("kc-nota",false)?"mic":"off");
+const FK={val:0,target:0,t:null};
+const SC={on:NM==="mic",ctx:null,an:null,buf:null,stream:null,timer:null,playing:false,frames:0,voiced:0,tune:0,hist:[],sens:load("kc-sens",3),dev:load("kc-mic",""),aec:load("kc-aec",true)};
 window.__SC=SC;
 function resetScore(){SC.frames=0;SC.voiced=0;SC.tune=0;SC.run=0;SC.disp=null;const l=document.getElementById("live");if(l)l.textContent="Nota --"}
-function setNotaBtn(){$("notabtn").textContent=SC.on?"Nota: ligada":"Nota: desligada";$("notabtn").setAttribute("aria-pressed",SC.on);$("hud").hidden=!(SC.on&&SC.playing)}
+function fakeTick(){if(!SC.playing)return;if(Math.abs(FK.val-FK.target)<0.5||Math.random()<0.04)FK.target=65+Math.random()*34;FK.val+=Math.sign(FK.target-FK.val)*Math.min(1,Math.abs(FK.target-FK.val));$("snv").textContent=Math.round(FK.val)}
+function fakeStart(){clearInterval(FK.t);$("snota").hidden=NM!=="fake";if(NM!=="fake")return;FK.val=68+Math.random()*12;FK.target=65+Math.random()*34;$("snv").textContent=Math.round(FK.val);FK.t=setInterval(fakeTick,700)}
+function fakeStop(){clearInterval(FK.t);$("snota").hidden=true}
+function setNotaBtn(){$("notabtn").textContent=NM==="fake"?"Nota: brincadeira ✨":NM==="mic"?"Nota: microfone":"Nota: desligada";$("notabtn").setAttribute("aria-pressed",NM!=="off");$("hud").hidden=!(SC.on&&SC.playing)}
 async function micOn(){
   const opts=d=>({audio:{deviceId:d?{exact:d}:undefined,echoCancellation:SC.aec,noiseSuppression:false,autoGainControl:false}});
   try{
@@ -649,10 +657,10 @@ $("mictest").addEventListener("click",e=>{if(e.target.id==="mictest")closeMicTes
 $("mtsens").addEventListener("input",e=>{SC.sens=+e.target.value;save("kc-sens",SC.sens);SC.th=null});
 $("mtdev").addEventListener("change",async e=>{SC.dev=e.target.value;save("kc-mic",SC.dev);await micRestart()});
 $("mtaec").addEventListener("change",async e=>{SC.aec=e.target.checked;save("kc-aec",SC.aec);await micRestart()});
-$("notabtn").addEventListener("click",async()=>{SC.on=!SC.on;save("kc-nota",SC.on);setNotaBtn();if(SC.on){if(!SC.ctx&&await micOn())toast("Nota ligada. Use 'Testar microfone' pra conferir se ele está ouvindo você.")}else micOff()});
+$("notabtn").addEventListener("click",async()=>{NM=NM==="off"?"fake":NM==="fake"?"mic":"off";save("kc-notamode",NM);SC.on=NM==="mic";save("kc-nota",SC.on);setNotaBtn();if(NM==="fake"){micOff();if(now)fakeStart();toast("Nota de brincadeira ligada: não usa microfone, é só para animar.");return}fakeStop();if(SC.on){if(!SC.ctx&&await micOn())toast("Nota ligada. Use 'Testar microfone' pra conferir se ele está ouvindo você.")}else micOff()});
 $("pp").addEventListener("click",()=>{if(!player)return;try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}});
 
-$("rs").addEventListener("click",()=>{if(!player)return;resetScore();$("result").hidden=true;try{player.seekTo(0,true);player.playVideo()}catch(e){}});
+$("rs").addEventListener("click",()=>{if(!player)return;resetScore();fakeStart();$("idle").hidden=true;$("result").hidden=true;try{player.seekTo(0,true);player.playVideo()}catch(e){}});
 function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
 let seeking=false;
 function jump(d){if(!player||!player.getCurrentTime)return;try{const t=player.getCurrentTime()+d;player.seekTo(Math.max(0,t),true)}catch(e){}}
@@ -665,7 +673,7 @@ $("vol").addEventListener("input",e=>{try{player&&player.setVolume(+e.target.val
 setNotaBtn();
 function openPlayer(){$("player").hidden=false;$("minibar").hidden=true;document.body.style.overflow="hidden"}
 function closePlayer(){$("player").hidden=true;document.body.style.overflow="";$("minibar").hidden=!now;if(now)$("mt").textContent=now.title+(now.artist?" · "+now.artist:"")}
-function stopAll(){try{if(player)player.stopVideo()}catch(e){}if(!player&&$("yt").tagName==="IFRAME")$("yt").outerHTML='<div id="yt"></div>';now=null;qi=-1;$("minibar").hidden=true;queue();list()}
+function stopAll(){fakeStop();try{if(player)player.stopVideo()}catch(e){}if(!player&&$("yt").tagName==="IFRAME")$("yt").outerHTML='<div id="yt"></div>';now=null;qi=-1;$("minibar").hidden=true;queue();list()}
 function drawer(open){$("drawer").hidden=!open;$("scrim").hidden=!open;if(open)$("cantor").focus()}
 $("fechar").addEventListener("click",closePlayer);
 $("abrir").addEventListener("click",openPlayer);
@@ -694,7 +702,7 @@ idle();tabs();list();queue();if(!FONE)loadAPI();
 <div id="upd" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#22e6f2;color:#0e0c2e;font-weight:800;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center">Tem novidade no karaokê!<button type="button" id="updbtn" style="background:#0e0c2e;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer">Atualizar</button></div>
 <script>
 (function(){
-  const VER="bd39aa8ccb";
+  const VER="421003435b";
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const busy=()=>!document.getElementById("player").hidden;
   async function check(){

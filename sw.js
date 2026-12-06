@@ -1,5 +1,5 @@
 // Werlang's Music: always tries the newest version first; uses the saved copy only offline.
-const C = "wm-bd39aa8ccb";
+const C = "wm-421003435b";
 const CORE = ["./", "logo.png", "favicon.png", "icon-192.png", "manifest.webmanifest"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil(
